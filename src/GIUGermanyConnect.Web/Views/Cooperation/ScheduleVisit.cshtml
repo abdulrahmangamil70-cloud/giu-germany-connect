@@ -1,0 +1,51 @@
+@model ScheduleVisitViewModel
+@{ ViewData["Title"] = "Schedule a professor visit"; }
+<div class="page-head"><h1>Schedule a professor visit</h1><p class="text-muted mb-0">You will be the coordinator. Calls <code>ScheduleProfessorVisit</code>.</p></div>
+<div class="card"><div class="card-body">
+    <form asp-action="ScheduleVisit" method="post" novalidate>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label asp-for="PartnerProfId" class="form-label required"></label>
+                <select asp-for="PartnerProfId" asp-items="Model.Professors" class="form-select"><option value="">— choose —</option></select>
+                <span asp-validation-for="PartnerProfId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="HostFacultyId" class="form-label required"></label>
+                <select asp-for="HostFacultyId" asp-items="Model.Faculties" class="form-select"><option value="">— choose —</option></select>
+                <span asp-validation-for="HostFacultyId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AgreementId" class="form-label"></label>
+                <select asp-for="AgreementId" asp-items="Model.Agreements" class="form-select"><option value="">— none —</option></select>
+                <div class="form-text">Must be an agreement with the professor's own university.</div>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="StartDate" class="form-label required"></label>
+                <input asp-for="StartDate" class="form-control" type="date" />
+                <span asp-validation-for="StartDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="EndDate" class="form-label required"></label>
+                <input asp-for="EndDate" class="form-control" type="date" />
+                <span asp-validation-for="EndDate" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Purpose" class="form-label"></label>
+                <input asp-for="Purpose" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="TravelArr" class="form-label"></label>
+                <input asp-for="TravelArr" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AccommodationArr" class="form-label"></label>
+                <input asp-for="AccommodationArr" class="form-control" />
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Schedule visit</button>
+            <a asp-action="Visits" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

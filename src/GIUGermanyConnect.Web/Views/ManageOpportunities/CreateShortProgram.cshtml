@@ -1,0 +1,65 @@
+@model CreateShortProgramViewModel
+@{ ViewData["Title"] = "New short program"; }
+<div class="page-head"><h1>New short program</h1><p class="text-muted mb-0">Calls <code>CreateShortProgram</code>. Next you choose the eligible programs.</p></div>
+<div class="card"><div class="card-body">
+    <form asp-action="CreateShortProgram" method="post" novalidate>
+        <div class="row g-3 mb-4">
+            <div class="col-md-8">
+                <label asp-for="Title" class="form-label required"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="HostUniId" class="form-label required"></label>
+                <select asp-for="HostUniId" asp-items="Model.Universities" class="form-select"><option value="">— choose —</option></select>
+                <span asp-validation-for="HostUniId" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="AppOpenDate" class="form-label required"></label>
+                <input asp-for="AppOpenDate" class="form-control" type="date" />
+                <span asp-validation-for="AppOpenDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="AppCloseDate" class="form-label required"></label>
+                <input asp-for="AppCloseDate" class="form-control" type="date" />
+                <span asp-validation-for="AppCloseDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="Capacity" class="form-label required"></label>
+                <input asp-for="Capacity" class="form-control" type="number" min="1" />
+                <span asp-validation-for="Capacity" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="LocationMode" class="form-label required"></label>
+                <select asp-for="LocationMode" class="form-select">
+                    @foreach (var m in OpportunityTypes.LocationModes) { <option>@m</option> }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AgreementId" class="form-label"></label>
+                <select asp-for="AgreementId" asp-items="Model.Agreements" class="form-select"><option value="">— none —</option></select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Duration" class="form-label"></label>
+                <input asp-for="Duration" class="form-control" placeholder="e.g. 4 weeks" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Location" class="form-label"></label>
+                <input asp-for="Location" class="form-control" />
+            </div>
+            <div class="col-12">
+                <label asp-for="HostingArrangements" class="form-label"></label>
+                <input asp-for="HostingArrangements" class="form-control" />
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create short program</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

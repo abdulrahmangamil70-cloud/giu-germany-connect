@@ -1,0 +1,21 @@
+.app-tracker-list { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+.app-tracker { padding: 1rem 1.25rem; }
+.app-tracker-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem; margin-bottom: .9rem; }
+.app-tracker-title { font-weight: 800; }
+.app-steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 0; padding: 0; }
+.app-bar { position: absolute; left: 16.66%; right: 16.66%; top: 15px; height: 6px; background: rgba(127,127,127,.3); border-radius: 3px; overflow: hidden; }
+.app-bar-fill { display: block; height: 100%; width: 0; background: var(--de-gold); border-radius: 3px; transition: width 1.1s cubic-bezier(.22,.8,.3,1); }
+.app-tracker[data-status="Accepted"] .app-bar-fill { background: #2e9e4f; }
+.app-tracker[data-status="Rejected"] .app-bar-fill { background: var(--de-red); }
+.app-step { position: relative; z-index: 1; text-align: center; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.app-dot { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto .35rem; border-radius: 50%; border: 3px solid var(--de-black); background: var(--paper); font-weight: 800; transition: background-color .4s, transform .4s, box-shadow .4s; }
+.app-step.is-done .app-dot { background: var(--de-gold); color: #111; transform: scale(1.08); }
+.app-step.is-done { color: var(--ink); }
+.app-tracker[data-status="Accepted"] .app-step[data-step="3"].is-done .app-dot { background: #2e9e4f; color: #fff; }
+.app-tracker[data-status="Rejected"] .app-step[data-step="3"].is-done .app-dot { background: var(--de-red); color: #fff; }
+.app-step.is-current .app-dot { animation: appPulse 1.6s ease-out 2; }
+.app-changed { margin-top: .8rem; padding: .35rem .7rem; font-weight: 700; font-size: .85rem; border: 2px dashed var(--de-black); border-radius: 4px; background: var(--de-gold-soft); color: #111; }
+.app-tracker.is-accepted-burst .app-step[data-step="3"] .app-dot { animation: appBurst 1.2s ease-out 1; }
+@keyframes appPulse { 0% { box-shadow: 0 0 0 0 rgba(255,206,0,.9); } 100% { box-shadow: 0 0 0 16px rgba(255,206,0,0); } }
+@keyframes appBurst { 0% { box-shadow: 0 0 0 0 rgba(46,158,79,.9); transform: scale(1); } 40% { transform: scale(1.35); } 100% { box-shadow: 0 0 0 26px rgba(46,158,79,0); transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .app-bar-fill, .app-dot { transition: none; } .app-step.is-current .app-dot, .app-tracker.is-accepted-burst .app-step .app-dot { animation: none; } }

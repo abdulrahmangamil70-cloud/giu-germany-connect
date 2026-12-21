@@ -1,0 +1,42 @@
+@model RequestVisitViewModel
+@{ ViewData["Title"] = "Request a visit"; }
+<div class="page-head"><h1>Request a visit to GIU</h1><p class="text-muted mb-0">The agreement's coordinator is notified. Calls <code>RequestVisit</code>.</p></div>
+<div class="card"><div class="card-body">
+    @if (!Model.Agreements.Any())
+    {
+        <div class="alert alert-warning">Your university has no <strong>active</strong> cooperation agreement with GIU, so a visit cannot be requested yet. Contact the GIU cooperation coordinator.</div>
+    }
+    <form asp-action="RequestVisit" method="post" novalidate>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label asp-for="AgreementId" class="form-label required"></label>
+                <select asp-for="AgreementId" asp-items="Model.Agreements" class="form-select"><option value="">— choose —</option></select>
+                <span asp-validation-for="AgreementId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="HostFacultyId" class="form-label required"></label>
+                <select asp-for="HostFacultyId" asp-items="Model.Faculties" class="form-select"><option value="">— choose —</option></select>
+                <span asp-validation-for="HostFacultyId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="StartDate" class="form-label required"></label>
+                <input asp-for="StartDate" class="form-control" type="date" />
+                <span asp-validation-for="StartDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="EndDate" class="form-label required"></label>
+                <input asp-for="EndDate" class="form-control" type="date" />
+                <span asp-validation-for="EndDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Purpose" class="form-label"></label>
+                <input asp-for="Purpose" class="form-control" />
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Send request</button>
+            <a asp-action="Visits" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

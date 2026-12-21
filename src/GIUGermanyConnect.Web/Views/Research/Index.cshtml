@@ -1,0 +1,25 @@
+@model List<ProjectRow>
+@{ ViewData["Title"] = "My research projects"; }
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div><h1>My research projects</h1><p class="text-muted mb-0">Projects you take part in as a GIU academic.</p></div>
+    <a asp-action="Create" class="btn btn-primary">New research project</a>
+</div>
+<div class="card"><div class="card-body">
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted fst-italic mb-0">You are not part of any research project yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>ID</th><th>Title</th><th>My role</th><th>Status</th><th>Start</th><th>End</th><th>Agreement</th><th>Partner professors</th></tr></thead>
+            <tbody>
+            @foreach (var p in Model)
+            {
+                <tr><td>@p.Id</td><td>@p.Title</td><td>@p.MyRole</td><td><span class="badge text-bg-light status-badge">@p.Status</span></td>
+                    <td>@p.Start.ToString("yyyy-MM-dd")</td><td>@(p.End?.ToString("yyyy-MM-dd") ?? "—")</td><td>@(p.Agreement ?? "—")</td><td>@p.Partners</td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div></div>

@@ -1,0 +1,106 @@
+@model DoctorCardViewModel
+@{
+    ViewData["Title"] = Model.Doctor.Name;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var photo = Url.Content("~/img/" + Model.Doctor.PhotoFile);
+}
+<link rel="stylesheet" href="~/css/course-feedback.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/doctors.css" asp-append-version="true" />
+
+<div id="dr-root"
+     data-rate-url="@Url.Action("Rate", "Doctors")"
+     data-doctor-id="@Model.Doctor.Key"
+     data-doctor-name="@Model.Doctor.Name"
+     data-initials="@Model.Doctor.Initials"
+     data-egg="@(Model.Doctor.HasEasterEgg ? "true" : "false")">
+    @Html.AntiForgeryToken()
+
+    <p class="mb-3"><a asp-action="Index" class="small">&larr; All doctors</a></p>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100"><div class="card-body text-center">
+                <div class="doctor-avatar doctor-avatar-lg" id="drAvatar" data-photo-box>
+                    <img id="drPhoto" src="@photo" alt="@Model.Doctor.Name" />
+                    <span class="dr-initials">@Model.Doctor.Initials</span>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-md-8">
+            <div class="card h-100"><div class="card-body">
+                <h1 class="h3 mb-1">@Model.Doctor.Name</h1>
+                <div class="badge text-bg-dark mb-2">@Model.Doctor.Subject</div>
+                <p class="text-muted mb-4">@Model.Doctor.Department</p>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2" id="drMyBadge">
+                    @if (Model.MyRating > 0)
+                    {
+                        <span class="badge text-bg-warning text-dark">Your rating (@User.Identity!.Name): @Model.MyRating / 5 &#9733;</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-light">Not rated by @User.Identity!.Name yet</span>
+                    }
+                </div>
+                <div class="rating-summary mb-2 small" id="drSummary">
+                    @if (Model.Count == 0)
+                    {
+                        <span class="text-muted">Class average: no ratings yet &ndash; be the first!</span>
+                    }
+                    else
+                    {
+                        <span>Class average: <strong>@Model.Average.ToString("0.0", inv)</strong> <span class="text-warning">&#9733;</span> <span class="text-muted">&middot; @Model.Count @(Model.Count == 1 ? "student" : "students")</span></span>
+                    }
+                </div>
+
+                <div class="small fw-semibold mb-1">Your personal rating (saved only for your student account)</div>
+                <div class="star-rating" id="drStars" role="radiogroup" aria-label="Your rating for @Model.Doctor.Name" data-my="@Model.MyRating">
+                    @for (var i = 1; i <= 5; i++)
+                    {
+                        <button type="button" class="star @(i <= Model.MyRating ? "is-on" : "")" data-value="@i"
+                                role="radio" aria-checked="@(i == Model.MyRating ? "true" : "false")"
+                                aria-label="@i @(i == 1 ? "star" : "stars")" title="@i @(i == 1 ? "star" : "stars")">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <polygon points="12,2.2 15.1,8.6 22,9.5 17,14.4 18.2,21.3 12,18 5.8,21.3 7,14.4 2,9.5 8.9,8.6" />
+                            </svg>
+                        </button>
+                    }
+                </div>
+                <div class="rating-status small" id="drStatus" aria-live="polite"></div>
+            </div></div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Doctor.HasEasterEgg)
+{
+    <template id="teamMessage">
+        <p>Dear Dr. Caroline,</p>
+        <p>
+            When we started Databases, tables, keys and joins were just words on a slide.
+            Today they are the heart of a complete web application, and that is because of you.
+        </p>
+        <p>
+            Thank you for explaining the hard parts patiently, for pushing us to think instead of memorise,
+            and for making us believe we could build something real. Every stored procedure and every query in
+            <strong>GIU Germany Connect</strong> carries a little of what you taught us.
+        </p>
+        <p>
+            You are the kind of doctor students remember long after the exam is over.
+            We wish you health, happiness and endless success, and many more students lucky enough to learn from you.
+        </p>
+        <p class="celebration-sign">
+            With all our respect, gratitude and best wishes,<br />
+            <strong>Team 11</strong><br />
+            Abdulrahman Gamil &middot; Habeba Ayman &middot; Abdelrahman Khalid &middot; Habiba Ekramy &middot; Salma Mohamed
+        </p>
+    </template>
+}
+
+@section Scripts {
+    @if (Model.Doctor.HasEasterEgg)
+    {
+        <script src="~/js/celebration.js" asp-append-version="true"></script>
+    }
+    <script src="~/js/doctor-profile.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,4 @@
+Put the photo of Dr. Caroline Sabty in this folder and name it exactly:   caroline-sabty.jpg
+(a square-ish picture works best). Then STOP and RUN the website again (the file is picked up when the project is built).
+If the file is missing, the Doctors pages show the initials "CS" in a circle instead.
+To add more doctors, see DoctorsController.cs.

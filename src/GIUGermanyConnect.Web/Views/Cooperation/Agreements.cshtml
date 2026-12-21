@@ -1,0 +1,60 @@
+@* Component 2 - list of cooperation agreements. The coordinator of an agreement can change its status here. *@
+@model AgreementsViewModel
+@{ ViewData["Title"] = "Cooperation agreements"; }
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
+        <h1>Cooperation agreements</h1>
+        <p class="text-muted mb-0">You can change the status of agreements you coordinate (<code>UpdateAgreementStatus</code>).</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="CreateAgreement" class="btn btn-primary">New mobility agreement</a>
+        <a asp-action="Expiring" class="btn btn-outline-primary">Expiring soon</a>
+        <a asp-action="PartnerHistory" class="btn btn-outline-primary">Partner history</a>
+    </div>
+</div>
+<div class="card"><div class="card-body">
+    <div class="btn-group mb-3" role="group">
+        <a asp-action="Agreements" asp-route-mineOnly="false" class="btn btn-sm @(Model.MineOnly ? "btn-outline-secondary" : "btn-secondary")">All agreements</a>
+        <a asp-action="Agreements" asp-route-mineOnly="true" class="btn btn-sm @(Model.MineOnly ? "btn-secondary" : "btn-outline-secondary")">Only mine</a>
+    </div>
+    @if (Model.Agreements.Count == 0)
+    {
+        <p class="text-muted fst-italic mb-0">No agreements to show.</p>
+    }
+    else
+    {
+    <div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>ID</th><th>Title</th><th>Partner</th><th>Type</th><th>Start</th><th>End</th><th>Coordinator</th><th>Status</th></tr></thead>
+        <tbody>
+        @foreach (var a in Model.Agreements)
+        {
+            <tr>
+                <td>@a.Id</td><td>@a.Title</td><td>@a.University</td><td>@a.Type</td>
+                <td>@a.Start.ToString("yyyy-MM-dd")</td><td>@a.End.ToString("yyyy-MM-dd")</td>
+                <td>@a.Coordinator @if (a.IsMine) { <span class="badge text-bg-warning">me</span> }</td>
+                <td>
+                    @if (a.IsMine)
+                    {
+                        <form asp-action="UpdateStatus" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="agreementId" value="@a.Id" />
+                            <input type="hidden" name="mineOnly" value="@Model.MineOnly.ToString().ToLower()" />
+                            <select name="status" class="form-select form-select-sm" style="min-width:110px">
+                                @foreach (var s in AgreementsViewModel.Statuses)
+                                {
+                                    <option value="@s" selected="@(s == a.Status)">@s</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-light status-badge">@a.Status</span>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+    }
+</div></div>

@@ -1,0 +1,29 @@
+@model System.Data.DataTable
+@{ ViewData["Title"] = "Fill rates"; }
+<div class="page-head"><h1>Fill rates of open opportunities</h1><p class="text-muted mb-0">Accepted applications compared with capacity (<code>GetOpportunityFillRates</code>).</p></div>
+<div class="card"><div class="card-body">
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="text-muted fst-italic mb-0">There are no open opportunities.</p>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Opportunity</th><th>Type</th><th>Accepted / capacity</th><th style="width:35%">Fill rate</th></tr></thead>
+            <tbody>
+            @foreach (System.Data.DataRow r in Model.Rows)
+            {
+                var pct = Convert.ToDouble(r["fill_percentage"]);
+                <tr>
+                    <td>@r["opportunity"]</td><td>@r["type"]</td><td>@r["accepted_applications"] / @r["capacity"]</td>
+                    <td>
+                        <div class="progress" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar @(pct >= 100 ? "bg-danger" : pct >= 75 ? "bg-warning" : "")" style="width:@(Math.Min(pct, 100).ToString(System.Globalization.CultureInfo.InvariantCulture))%">@pct.ToString("0.#")%</div>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div></div>

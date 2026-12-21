@@ -1,0 +1,49 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
+<div class="auth-wrap">
+    <div class="card auth-card">
+        <div class="card-body p-4">
+            <div class="flag-logo flag-logo-sm" role="img" aria-label="The German flag with GIU on the left, CONNECT on the right, and the GIU Germany Connect logo in its middle">
+                <div class="flag-band-black"></div>
+                <div class="flag-band-red"></div>
+                <div class="flag-band-gold"></div>
+                <div class="flag-text flag-text-sm">
+                    <div class="flag-row flag-row-red flag-row-center">
+                        <span class="flag-side-word flag-side-word-left">GIU</span>
+                        <span class="flag-side-word flag-side-word-right">CONNECT</span>
+                    </div>
+                </div>
+                <div class="flag-logo-badge"><img src="~/img/logo.svg" alt="GIU Germany Connect logo" /></div>
+            </div>
+            <h1 class="h3 mb-1">Log in</h1>
+            <p class="text-muted">Students, GIU academics, partner professors, company representatives and admins.</p>
+
+            @* asp-for creates the input + its validation message from the view model attributes *@
+            <form asp-action="Login" method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 d-inline-flex align-items-center justify-content-center gap-2">
+                    <partial name="_Icon" model="@("login")" /><span>Log in</span>
+                </button>
+            </form>
+            <hr />
+            <p class="small text-muted mb-0">
+                Are you a System Admin without an account?
+                <a asp-action="Register">Register here</a>.
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

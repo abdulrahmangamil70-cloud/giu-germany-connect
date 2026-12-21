@@ -1,0 +1,41 @@
+@model AddCourseViewModel
+@{ ViewData["Title"] = "Add course"; }
+<div class="page-head"><h1>Add a course</h1><p class="text-muted mb-0">Calls the Milestone 2 procedure <code>AddCourse</code>.</p></div>
+<div class="card"><div class="card-body">
+    <form asp-action="AddCourse" method="post" novalidate>
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <label asp-for="Code" class="form-label required"></label>
+                <input asp-for="Code" class="form-control" placeholder="e.g. CSEN501" />
+                <span asp-validation-for="Code" class="text-danger small"></span>
+            </div>
+            <div class="col-md-9">
+                <label asp-for="Title" class="form-label required"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="CreditHours" class="form-label required"></label>
+                <input asp-for="CreditHours" class="form-control" type="number" min="1" />
+                <span asp-validation-for="CreditHours" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Level" class="form-label required"></label>
+                <input asp-for="Level" class="form-control" type="number" min="1" max="10" />
+                <span asp-validation-for="Level" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ProgramId" class="form-label required"></label>
+                <select asp-for="ProgramId" asp-items="Model.Programs" class="form-select">
+                    <option value="">— choose a program —</option>
+                </select>
+                <span asp-validation-for="ProgramId" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Add course</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

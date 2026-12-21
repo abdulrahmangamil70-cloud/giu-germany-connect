@@ -1,0 +1,30 @@
+@* AI-USE NOTE: drafted with an AI assistant (Claude); reviewed by the team.
+   Generic read-only table for the result of a Milestone 2 FUNCTION.
+   Usage:  <partial name="_DataTable" model='new TableView(Model.Rows, "No rows yet.", "opp_id")' />
+   (2nd argument = text when there are no rows, 3rd = columns to hide) *@
+@model TableView
+@using GIUGermanyConnect.Web.Services
+@{
+    var hidden = (Model.Hide ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var columns = Model.Table.Columns.Cast<System.Data.DataColumn>().Where(c => !hidden.Contains(c.ColumnName)).ToList();
+}
+@if (Model.Table.Rows.Count == 0)
+{
+    <p class="text-muted fst-italic mb-0">@(Model.Empty ?? "Nothing to show yet.")</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>@foreach (var c in columns) { <th>@DataFormat.Header(c.ColumnName)</th> }</tr>
+            </thead>
+            <tbody>
+                @foreach (System.Data.DataRow row in Model.Table.Rows)
+                {
+                    <tr>@foreach (var c in columns) { <td>@DataFormat.Cell(row[c])</td> }</tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

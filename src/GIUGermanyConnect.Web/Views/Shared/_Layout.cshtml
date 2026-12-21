@@ -1,0 +1,513 @@
+@* AI-USE NOTE: drafted with an AI assistant (Claude); reviewed by the team.
+   This layout wraps EVERY page. Two spec rules are enforced here:
+   (c) navigation happens by clicking menus, never by typing URLs;
+   (d) each user only SEES the menus of their own role(s) - User.IsInRole(...).
+   (The pages are ALSO protected on the server by [Authorize(Roles = ...)];
+    hiding a link alone is not security.) *@
+@{
+    var loggedIn = User.Identity?.IsAuthenticated == true;
+    var picture = User.FindFirst(AppClaims.ProfilePicture)?.Value;
+    var initials = string.Concat((User.Identity?.Name ?? "?").Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                 .Where(w => !w.EndsWith('.')).Take(2).Select(w => w[0]));
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GIU Germany Connect</title>
+    <meta name="theme-color" content="#ffce00" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-extras.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dark.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/skeleton.css" asp-append-version="true" />
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('giu.theme'); } catch (e) { }
+            if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+            if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
+    @* The old scoped file (_Layout.cshtml.css) is no longer linked: all styling now lives in site.css. *@
+</head>
+<body>
+    <header class="app-header">
+        <nav class="navbar navbar-expand-lg app-navbar mb-4">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <img class="brand-logo" src="~/img/logo.svg" alt="" width="40" height="40" />
+                    <span>GIU <strong>Germany Connect</strong></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    @if (loggedIn)
+                    {
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link d-inline-flex align-items-center gap-1" asp-controller="Home" asp-action="Index">
+                                    <partial name="_Icon" model="@("home")" /><span>Home</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link d-inline-flex align-items-center gap-1" asp-controller="Universities" asp-action="Index">
+                                    <partial name="_Icon" model="@("university")" /><span>Universities</span>
+                                </a>
+                            </li>
+                            @if (User.IsInRole(Roles.Student))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link d-inline-flex align-items-center gap-1" asp-controller="Doctors" asp-action="Index">
+                                        <partial name="_Icon" model="@("doctor")" /><span>Doctors</span>
+                                    </a>
+                                </li>
+                            }
+
+                            @* ================= GENERAL COMPONENT (System Admin) ================= *@
+                            @if (User.IsInRole(Roles.SystemAdmin))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown">
+                                        <partial name="_Icon" model="@("admin")" /><span>Administration</span>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Admin" asp-action="Index"><partial name="_Icon" model="@("chart")" /><span>Admin dashboard</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Admin" asp-action="People"><partial name="_Icon" model="@("users")" /><span>People &amp; accounts</span></a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><h6 class="dropdown-header">Add account</h6></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Admin" asp-action="AddStudent"><partial name="_Icon" model="@("user-plus")" /><span>Student</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Admin" asp-action="AddAcademic"><partial name="_Icon" model="@("user-plus")" /><span>GIU academic</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Admin" asp-action="AddPartnerProfessor"><partial name="_Icon" model="@("user-plus")" /><span>Partner professor</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Admin" asp-action="AddCompanyRep"><partial name="_Icon" model="@("user-plus")" /><span>Company representative</span></a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><h6 class="dropdown-header">Catalogue (Component 1)</h6></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Catalog" asp-action="Index"><partial name="_Icon" model="@("catalog")" /><span>Programs, courses &amp; partners</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Catalog" asp-action="AddProgram"><partial name="_Icon" model="@("plus")" /><span>Add program</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Catalog" asp-action="AddCourse"><partial name="_Icon" model="@("plus")" /><span>Add course</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Catalog" asp-action="AddPartnerUniversity"><partial name="_Icon" model="@("plus")" /><span>Add partner university</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="CourseFeedback" asp-action="Issues"><partial name="_Icon" model="@("alert")" /><span>Course issues &amp; ratings</span></a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Notifications" asp-action="Send"><partial name="_Icon" model="@("send")" /><span>Send notification (Component 5)</span></a></li>
+                                    </ul>
+                                </li>
+                            }
+
+                            @* ================= COMPONENT MENUS ================================= *@
+                            @if (User.IsInRole(Roles.Student))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown">
+                                        <partial name="_Icon" model="@("student")" /><span>Student</span>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="StudentProfile" asp-action="Index"><partial name="_Icon" model="@("profile")" /><span>My student profile</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="CourseFeedback" asp-action="Index"><partial name="_Icon" model="@("star")" /><span>My courses (rate &amp; report)</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Grades" asp-action="Index"><partial name="_Icon" model="@("chart")" /><span>My grades &amp; progress</span></a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Opportunities" asp-action="Browse"><partial name="_Icon" model="@("compass")" /><span>Browse opportunities</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Opportunities" asp-action="Browse" asp-route-eligibleOnly="true"><partial name="_Icon" model="@("check")" /><span>Eligible for me</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Opportunities" asp-action="MyApplications"><partial name="_Icon" model="@("file")" /><span>My applications</span></a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="MyProgress" asp-action="Interviews"><partial name="_Icon" model="@("calendar")" /><span>My interviews</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="MyProgress" asp-action="Participations"><partial name="_Icon" model="@("award")" /><span>My participations</span></a></li>
+                                    </ul>
+                                </li>
+                            }
+                            @if (User.IsInRole(Roles.CooperationCoordinator))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown">
+                                        <partial name="_Icon" model="@("cooperation")" /><span>Cooperation</span>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Cooperation" asp-action="Agreements"><partial name="_Icon" model="@("file")" /><span>Agreements</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Cooperation" asp-action="CreateAgreement"><partial name="_Icon" model="@("plus")" /><span>New mobility agreement</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Cooperation" asp-action="Expiring"><partial name="_Icon" model="@("clock")" /><span>Expiring agreements</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Cooperation" asp-action="PartnerHistory"><partial name="_Icon" model="@("university")" /><span>Partner history</span></a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Cooperation" asp-action="Visits"><partial name="_Icon" model="@("calendar")" /><span>My coordinated visits</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Cooperation" asp-action="ScheduleVisit"><partial name="_Icon" model="@("plus")" /><span>Schedule a visit</span></a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Reports" asp-action="PartnerDashboard"><partial name="_Icon" model="@("chart")" /><span>Partner dashboard</span></a></li>
+                                    </ul>
+                                </li>
+                            }
+                            @if (User.IsInRole(Roles.ProgramCoordinator))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown">
+                                        <partial name="_Icon" model="@("programs")" /><span>Programs</span>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="ManageOpportunities" asp-action="Index"><partial name="_Icon" model="@("table")" /><span>Opportunities &amp; applications</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="ManageOpportunities" asp-action="CreateShortProgram"><partial name="_Icon" model="@("plus")" /><span>New short program</span></a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Reports" asp-action="FillRates"><partial name="_Icon" model="@("chart")" /><span>Fill rates</span></a></li>
+                                    </ul>
+                                </li>
+                            }
+                            @if (User.IsInRole(Roles.GIUAcademic))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown">
+                                        <partial name="_Icon" model="@("research")" /><span>Research</span>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Research" asp-action="Index"><partial name="_Icon" model="@("research")" /><span>My research projects</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Research" asp-action="Create"><partial name="_Icon" model="@("plus")" /><span>New research project</span></a></li>
+                                    </ul>
+                                </li>
+                            }
+                            @if (User.IsInRole(Roles.PartnerProfessor))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown">
+                                        <partial name="_Icon" model="@("partner")" /><span>Partner</span>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="PartnerVisits" asp-action="Visits"><partial name="_Icon" model="@("calendar")" /><span>My visits</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="PartnerVisits" asp-action="RequestVisit"><partial name="_Icon" model="@("send")" /><span>Request a visit</span></a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Research" asp-action="Join"><partial name="_Icon" model="@("research")" /><span>Research projects</span></a></li>
+                                    </ul>
+                                </li>
+                            }
+                            @if (User.IsInRole(Roles.TopicProvider))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown">
+                                        <partial name="_Icon" model="@("thesis")" /><span>Thesis topics</span>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="ThesisTopics" asp-action="Index"><partial name="_Icon" model="@("thesis")" /><span>My thesis topics</span></a></li>
+                                        <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="ThesisTopics" asp-action="Submit"><partial name="_Icon" model="@("plus")" /><span>Submit a thesis topic</span></a></li>
+                                    </ul>
+                                </li>
+                            }
+                        </ul>
+
+                        <div class="nav-search-wrap" id="globalSearchWrap" role="search" data-search-url="@Url.Action("QuickSearch", "Home")">
+                            <span class="nav-search-icon"><partial name="_Icon" model="@("search")" /></span>
+                            <input type="search" id="globalSearchInput" class="nav-search-input"
+                                   placeholder="Search..." aria-label="Quick search"
+                                   aria-expanded="false" aria-controls="globalSearchResults" autocomplete="off" />
+                            <kbd class="nav-search-kbd" aria-hidden="true">/</kbd>
+                            <div class="nav-search-dropdown" id="globalSearchResults" role="listbox" hidden></div>
+                        </div>
+
+                        <ul class="navbar-nav align-items-lg-center">
+                            <li class="nav-item">
+                                <button type="button" id="soundToggle" class="nav-link btn-sound" title="Notification sound on / off" aria-pressed="true">🔊</button>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Notifications" asp-action="Index" title="Notifications">
+                                    <span class="bell">🔔</span> <span class="d-lg-none">Notifications</span> @await Component.InvokeAsync("UnreadBadge")
+                                </a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+                                    @if (!string.IsNullOrEmpty(picture))
+                                    {
+                                        <img src="@picture" alt="" class="avatar avatar-sm" />
+                                    }
+                                    else
+                                    {
+                                        <span class="avatar avatar-sm avatar-initials">@initials</span>
+                                    }
+                                    <span>@User.Identity!.Name</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><h6 class="dropdown-header">@string.Join(" · ", User.GetRoles().Select(Roles.Label))</h6></li>
+                                    <li><a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Account" asp-action="MyProfile"><partial name="_Icon" model="@("profile")" /><span>My profile</span></a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="px-3">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-1">
+                                                <partial name="_Icon" model="@("logout")" /><span>Log out</span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    }
+                    else
+                    {
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item"><a class="nav-link d-inline-flex align-items-center gap-1" asp-controller="Account" asp-action="Login"><partial name="_Icon" model="@("login")" /><span>Log in</span></a></li>
+                            <li class="nav-item"><a class="nav-link btn-nav ms-lg-2 d-inline-flex align-items-center gap-1" asp-controller="Account" asp-action="Register"><partial name="_Icon" model="@("user-plus")" /><span>Register as admin</span></a></li>
+                        </ul>
+                    }
+                    <button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false" title="Switch to dark mode" aria-label="Switch to dark mode">
+                        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></svg>
+                    </button>
+                    <div class="lang-switch" role="group" aria-label="Language">
+                        <button type="button" class="lang-btn" data-lang-set="en" title="English" aria-label="English" aria-pressed="true"><svg viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="#fff" /><rect y="0.00" width="30" height="1.54" fill="#b22234" /><rect y="3.08" width="30" height="1.54" fill="#b22234" /><rect y="6.15" width="30" height="1.54" fill="#b22234" /><rect y="9.23" width="30" height="1.54" fill="#b22234" /><rect y="12.31" width="30" height="1.54" fill="#b22234" /><rect y="15.38" width="30" height="1.54" fill="#b22234" /><rect y="18.46" width="30" height="1.54" fill="#b22234" /><rect width="12" height="10.77" fill="#3c3b6e" /><circle cx="1.0" cy="0.90" r=".42" fill="#fff" /><circle cx="3.0" cy="0.90" r=".42" fill="#fff" /><circle cx="5.0" cy="0.90" r=".42" fill="#fff" /><circle cx="7.0" cy="0.90" r=".42" fill="#fff" /><circle cx="9.0" cy="0.90" r=".42" fill="#fff" /><circle cx="11.0" cy="0.90" r=".42" fill="#fff" /><circle cx="2.0" cy="2.75" r=".42" fill="#fff" /><circle cx="4.0" cy="2.75" r=".42" fill="#fff" /><circle cx="6.0" cy="2.75" r=".42" fill="#fff" /><circle cx="8.0" cy="2.75" r=".42" fill="#fff" /><circle cx="10.0" cy="2.75" r=".42" fill="#fff" /><circle cx="1.0" cy="4.60" r=".42" fill="#fff" /><circle cx="3.0" cy="4.60" r=".42" fill="#fff" /><circle cx="5.0" cy="4.60" r=".42" fill="#fff" /><circle cx="7.0" cy="4.60" r=".42" fill="#fff" /><circle cx="9.0" cy="4.60" r=".42" fill="#fff" /><circle cx="11.0" cy="4.60" r=".42" fill="#fff" /><circle cx="2.0" cy="6.45" r=".42" fill="#fff" /><circle cx="4.0" cy="6.45" r=".42" fill="#fff" /><circle cx="6.0" cy="6.45" r=".42" fill="#fff" /><circle cx="8.0" cy="6.45" r=".42" fill="#fff" /><circle cx="10.0" cy="6.45" r=".42" fill="#fff" /><circle cx="1.0" cy="8.30" r=".42" fill="#fff" /><circle cx="3.0" cy="8.30" r=".42" fill="#fff" /><circle cx="5.0" cy="8.30" r=".42" fill="#fff" /><circle cx="7.0" cy="8.30" r=".42" fill="#fff" /><circle cx="9.0" cy="8.30" r=".42" fill="#fff" /><circle cx="11.0" cy="8.30" r=".42" fill="#fff" /></svg></button>
+                        <button type="button" class="lang-btn" data-lang-set="de" title="Deutsch" aria-label="Deutsch" aria-pressed="false"><svg viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="6.67" fill="#000" /><rect y="6.67" width="30" height="6.67" fill="#dd0000" /><rect y="13.33" width="30" height="6.67" fill="#ffce00" /></svg></button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-4">
+            <partial name="_Alerts" />
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div><strong>GIU Germany Connect</strong> <span class="footer-note">&middot; Academic Opportunities &amp; Cooperation Portal</span></div>
+            <div class="footer-note footer-links">
+                <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms of Use</a>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy Policy</a>
+                <span>&copy; 2026 German International University &middot; Winter 2026 project</span>
+            </div>
+        </div>
+    </footer>
+    <div class="modal fade" id="termsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5"><span data-lang="en" data-no-i18n>Terms of Use</span><span data-lang="de" data-no-i18n>Nutzungsbedingungen</span></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body legal">
+                    <div data-lang="en" data-no-i18n>
+                        <p class="text-muted small mb-3">Last updated: 11 December 2026</p>
+                        <p>By using <strong>GIU Germany Connect</strong> you agree to these terms. If you do not agree, please do not use the portal.</p>
+                        <h6>1. About the portal</h6>
+                        <p>GIU Germany Connect is the Academic Opportunities and Cooperation Portal of the German International University of Applied Sciences. It connects students, GIU academics, partner professors, company representatives and administrators. It was developed as a university course project (Informatics and Computer Science, Winter 2026).</p>
+                        <h6>2. Your account</h6>
+                        <ul><li>Accounts are created by, or approved by, a System Admin.</li><li>Keep your password confidential. You are responsible for everything done with your account.</li><li>A System Admin may activate, deactivate or suspend an account. Inactive and suspended accounts cannot log in.</li></ul>
+                        <h6>3. Roles and access</h6>
+                        <p>You only see the pages and actions that belong to your role(s). Do not try to reach data or functions that are not meant for you.</p>
+                        <h6>4. Acceptable use</h6>
+                        <ul><li>Give accurate information in your profile, CV, skills and applications.</li><li>Do not attempt to break into other accounts, disturb the service or upload unlawful or harmful content.</li><li>Profile pictures must be JPG, PNG, GIF or WEBP files of at most 2 MB.</li></ul>
+                        <h6>5. Applications and decisions</h6>
+                        <p>Applying to an opportunity does not guarantee acceptance. Decisions are taken by the responsible Program Coordinators based on the eligibility rules, requirements and available seats. Interviews, decisions and visits are shown in the portal and announced through notifications.</p>
+                        <h6>6. Content you submit</h6>
+                        <p>You keep the rights to the content you submit (for example your CV link or a thesis topic). You allow GIU staff with the appropriate role to view and process it for the purpose of the portal.</p>
+                        <h6>7. Availability</h6>
+                        <p>The portal is provided "as is". It may be unavailable for maintenance or because of technical problems, and we cannot guarantee uninterrupted service.</p>
+                        <h6>8. Changes</h6>
+                        <p>These terms may be updated. If you keep using the portal after a change, you accept the new version.</p>
+                        <h6>9. Questions</h6>
+                        <p class="mb-0">Please contact your System Admin at GIU.</p>
+                    </div>
+                    <div data-lang="de" data-no-i18n>
+                        <p class="text-muted small mb-3">Stand: 11. Dezember 2026</p>
+                        <p>Mit der Nutzung von <strong>GIU Germany Connect</strong> erklären Sie sich mit diesen Bedingungen einverstanden. Wenn Sie nicht einverstanden sind, nutzen Sie das Portal bitte nicht.</p>
+                        <h6>1. Über das Portal</h6>
+                        <p>GIU Germany Connect ist das Portal für akademische Möglichkeiten und Kooperationen der German International University of Applied Sciences. Es verbindet Studierende, GIU-Akademiker/innen, Partnerprofessor/innen, Firmenvertreter/innen und Administrator/innen. Es wurde als Hochschulprojekt entwickelt (Informatik und Informationstechnik, Wintersemester 2026).</p>
+                        <h6>2. Ihr Konto</h6>
+                        <ul><li>Konten werden von einem Systemadministrator angelegt oder freigegeben.</li><li>Halten Sie Ihr Passwort geheim. Sie sind für alles verantwortlich, was mit Ihrem Konto geschieht.</li><li>Ein Systemadministrator kann Konten aktivieren, deaktivieren oder sperren. Inaktive und gesperrte Konten können sich nicht anmelden.</li></ul>
+                        <h6>3. Rollen und Zugriff</h6>
+                        <p>Sie sehen nur die Seiten und Aktionen, die zu Ihrer Rolle bzw. Ihren Rollen gehören. Versuchen Sie nicht, auf Daten oder Funktionen zuzugreifen, die nicht für Sie bestimmt sind.</p>
+                        <h6>4. Zulässige Nutzung</h6>
+                        <ul><li>Machen Sie in Profil, Lebenslauf, Fähigkeiten und Bewerbungen wahrheitsgemäße Angaben.</li><li>Versuchen Sie nicht, in fremde Konten einzudringen, den Dienst zu stören oder rechtswidrige oder schädliche Inhalte hochzuladen.</li><li>Profilbilder müssen JPG-, PNG-, GIF- oder WEBP-Dateien mit höchstens 2 MB sein.</li></ul>
+                        <h6>5. Bewerbungen und Entscheidungen</h6>
+                        <p>Eine Bewerbung begründet keinen Anspruch auf Annahme. Entscheidungen treffen die zuständigen Programmkoordinator/innen anhand der Zulassungsregeln, Anforderungen und freien Plätze. Gespräche, Entscheidungen und Besuche werden im Portal angezeigt und per Benachrichtigung mitgeteilt.</p>
+                        <h6>6. Von Ihnen eingereichte Inhalte</h6>
+                        <p>Die Rechte an Ihren Inhalten (z. B. Lebenslauf-Link oder Thema einer Abschlussarbeit) bleiben bei Ihnen. Sie erlauben GIU-Mitarbeitenden mit der passenden Rolle, diese für die Zwecke des Portals einzusehen und zu verarbeiten.</p>
+                        <h6>7. Verfügbarkeit</h6>
+                        <p>Das Portal wird „wie besehen“ bereitgestellt. Es kann wegen Wartung oder technischer Probleme zeitweise nicht verfügbar sein; ein unterbrechungsfreier Betrieb wird nicht garantiert.</p>
+                        <h6>8. Änderungen</h6>
+                        <p>Diese Bedingungen können aktualisiert werden. Wenn Sie das Portal nach einer Änderung weiter nutzen, akzeptieren Sie die neue Fassung.</p>
+                        <h6>9. Fragen</h6>
+                        <p class="mb-0">Wenden Sie sich bitte an Ihren Systemadministrator an der GIU.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="privacyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5"><span data-lang="en" data-no-i18n>Privacy Policy</span><span data-lang="de" data-no-i18n>Datenschutzerklärung</span></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body legal">
+                    <div data-lang="en" data-no-i18n>
+                        <p class="text-muted small mb-3">Last updated: 11 December 2026</p>
+                        <p>This policy explains which personal data <strong>GIU Germany Connect</strong> processes, why, and what choices you have.</p>
+                        <h6>1. Who is responsible</h6>
+                        <p>The German International University of Applied Sciences (GIU) and the administrators of this portal.</p>
+                        <h6>2. What data we process</h6>
+                        <ul><li><strong>Account data:</strong> name, e-mail, phone number and your password. The password is never stored in readable form, only as a salted hash.</li><li><strong>Student data:</strong> student number, program, current semester, GPA, language level, CV link, completed courses and skills.</li><li><strong>Activity data:</strong> applications, interviews, decisions, participations, visit requests, research projects and notifications.</li><li><strong>Optional:</strong> a profile picture you upload.</li></ul>
+                        <h6>3. Why we use it</h6>
+                        <p>To manage accounts and roles, to show you the opportunities you are eligible for, to process applications and interviews, to organise cooperation agreements, visits and research, and to send you notifications. We do not sell your data and do not use it for advertising.</p>
+                        <h6>4. Who can see it</h6>
+                        <p>Access depends on role: you see your own data; coordinators see the applications for the opportunities they manage; partner professors see their own visits and projects; System Admins can see account and profile information to administer the portal.</p>
+                        <h6>5. Storage and security</h6>
+                        <p>Data is stored in the portal's SQL Server database. Passwords are hashed (PBKDF2 with a random salt), the login cookie is encrypted, and every page checks your role on the server.</p>
+                        <h6>6. Cookies and local storage</h6>
+                        <ul><li>One <strong>essential cookie</strong> keeps you logged in.</li><li>Your browser stores your <strong>language</strong>, <strong>sound</strong> and <strong>cookie notice</strong> choices.</li><li>We use <strong>no</strong> tracking, analytics or advertising cookies.</li></ul>
+                        <h6>7. How long we keep it</h6>
+                        <p>As long as your account exists or the data is needed for academic records. You can ask a System Admin to delete your account, subject to record-keeping rules of the university.</p>
+                        <h6>8. Your rights</h6>
+                        <p>You can view and correct your profile in the portal, and you can ask a System Admin for access to, correction of, or deletion of your data, or object to its processing.</p>
+                        <h6>9. Changes</h6>
+                        <p class="mb-0">We may update this policy; the date above shows the latest version.</p>
+                    </div>
+                    <div data-lang="de" data-no-i18n>
+                        <p class="text-muted small mb-3">Stand: 11. Dezember 2026</p>
+                        <p>Diese Erklärung beschreibt, welche personenbezogenen Daten <strong>GIU Germany Connect</strong> verarbeitet, wozu, und welche Wahlmöglichkeiten Sie haben.</p>
+                        <h6>1. Verantwortlicher</h6>
+                        <p>Die German International University of Applied Sciences (GIU) und die Administrator/innen dieses Portals.</p>
+                        <h6>2. Welche Daten wir verarbeiten</h6>
+                        <ul><li><strong>Kontodaten:</strong> Name, E-Mail, Telefonnummer und Ihr Passwort. Das Passwort wird nie lesbar gespeichert, sondern nur als gesalzener Hash.</li><li><strong>Studierendendaten:</strong> Matrikelnummer, Programm, aktuelles Semester, GPA, Sprachniveau, Lebenslauf-Link, abgeschlossene Kurse und Fähigkeiten.</li><li><strong>Aktivitätsdaten:</strong> Bewerbungen, Gespräche, Entscheidungen, Teilnahmen, Besuchsanfragen, Forschungsprojekte und Benachrichtigungen.</li><li><strong>Optional:</strong> ein von Ihnen hochgeladenes Profilbild.</li></ul>
+                        <h6>3. Wozu wir sie nutzen</h6>
+                        <p>Zur Verwaltung von Konten und Rollen, um Ihnen passende Angebote zu zeigen, Bewerbungen und Gespräche zu bearbeiten, Kooperationsvereinbarungen, Besuche und Forschung zu organisieren und Ihnen Benachrichtigungen zu senden. Wir verkaufen Ihre Daten nicht und nutzen sie nicht für Werbung.</p>
+                        <h6>4. Wer sie sehen kann</h6>
+                        <p>Der Zugriff hängt von der Rolle ab: Sie sehen Ihre eigenen Daten; Koordinator/innen sehen die Bewerbungen für die von ihnen betreuten Angebote; Partnerprofessor/innen sehen ihre eigenen Besuche und Projekte; Systemadministrator/innen sehen Konto- und Profilinformationen, um das Portal zu verwalten.</p>
+                        <h6>5. Speicherung und Sicherheit</h6>
+                        <p>Die Daten liegen in der SQL-Server-Datenbank des Portals. Passwörter werden gehasht (PBKDF2 mit zufälligem Salt), das Login-Cookie ist verschlüsselt, und jede Seite prüft Ihre Rolle auf dem Server.</p>
+                        <h6>6. Cookies und lokaler Speicher</h6>
+                        <ul><li>Ein <strong>notwendiges Cookie</strong> hält Sie angemeldet.</li><li>Ihr Browser speichert Ihre Einstellungen zu <strong>Sprache</strong>, <strong>Ton</strong> und <strong>Cookie-Hinweis</strong>.</li><li>Wir verwenden <strong>keine</strong> Tracking-, Analyse- oder Werbe-Cookies.</li></ul>
+                        <h6>7. Speicherdauer</h6>
+                        <p>Solange Ihr Konto besteht oder die Daten für akademische Unterlagen benötigt werden. Sie können einen Systemadministrator bitten, Ihr Konto zu löschen, vorbehaltlich der Aufbewahrungsregeln der Hochschule.</p>
+                        <h6>8. Ihre Rechte</h6>
+                        <p>Sie können Ihr Profil im Portal einsehen und korrigieren und von einem Systemadministrator Auskunft, Berichtigung oder Löschung Ihrer Daten verlangen oder der Verarbeitung widersprechen.</p>
+                        <h6>9. Änderungen</h6>
+                        <p class="mb-0">Wir können diese Erklärung aktualisieren; das Datum oben zeigt die aktuelle Fassung.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/global-search.js" asp-append-version="true"></script>
+    <script src="~/js/table-filter.js" asp-append-version="true"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/skeleton.js" asp-append-version="true"></script>
+    <script src="~/js/count-up.js" asp-append-version="true"></script>
+    <script src="~/js/sounds.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script>
+        // Sounds + live notifications (all generated in the browser, no audio files needed).
+        (function () {
+            var bell = document.querySelector('.app-navbar a[title="Notifications"]');
+            if (!bell) return;                                   // not logged in
+            var KEY = 'giu.sound', LAST = 'giu.unread';
+            var toggle = document.getElementById('soundToggle');
+            var on = true;
+            try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { }
+            function paint() { if (toggle) { toggle.textContent = on ? '🔊' : '🔇'; toggle.setAttribute('aria-pressed', on); } }
+            paint();
+
+            var ctx = null;
+            function getCtx() {
+                if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
+                return ctx;
+            }
+            function play(name, urgency) {
+                if (!on) return;
+                var c = getCtx(); if (!c) return;
+                var asked = Date.now();
+                function go() { if (c.state === 'running' && Date.now() - asked < 3000) { try { GiuSounds.render(c, name, urgency); } catch (e) { } } }
+                if (c.state === 'running') go(); else c.resume().then(go).catch(function () { });
+            }
+            if (toggle) toggle.addEventListener('click', function () {
+                on = !on; paint();
+                try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) { }
+                if (on) play('notify');                         // preview (also unlocks audio in the browser)
+            });
+            // the first click anywhere unlocks audio for later notifications
+            document.addEventListener('click', function () { var c = getCtx(); if (c && c.state === 'suspended') c.resume(); }, { once: true });
+
+            function badge() { return bell.querySelector('.nav-badge'); }
+            function count() { var b = badge(); return b ? (parseInt(b.textContent, 10) || 0) : 0; }
+            function setCount(n) {
+                var b = badge();
+                if (n > 0) {
+                    if (!b) { b = document.createElement('span'); b.className = 'badge rounded-pill text-bg-warning nav-badge'; bell.appendChild(b); }
+                    b.textContent = n;
+                } else if (b) { b.remove(); }
+            }
+            function ring() {
+                document.body.classList.remove('bell-ring'); void document.body.offsetWidth;
+                document.body.classList.add('bell-ring');
+                setTimeout(function () { document.body.classList.remove('bell-ring'); }, 1400);
+            }
+            function toast(n) {
+                var d = document.createElement('div'); d.className = 'giu-toast'; d.setAttribute('role', 'status');
+                var de = window.GIU && GIU.lang() === 'de';
+                d.innerHTML = de
+                    ? '<span>🔔</span><span>Sie haben <strong>' + n + '</strong> ungelesene Benachrichtigung' + (n === 1 ? '' : 'en') + '. <a href="' + bell.getAttribute('href') + '">Öffnen</a></span>'
+                    : '<span>🔔</span><span>You have <strong>' + n + '</strong> unread notification' + (n === 1 ? '' : 's') + '. <a href="' + bell.getAttribute('href') + '">Open</a></span>';
+                document.body.appendChild(d);
+                setTimeout(function () { d.classList.add('out'); setTimeout(function () { d.remove(); }, 350); }, 6000);
+            }
+            function newest(cb) {
+                fetch(bell.getAttribute('href'), { credentials: 'same-origin' }).then(function (r) {
+                    if (!r.ok || r.redirected) return null; return r.text();
+                }).then(function (html) {
+                    if (!html) return cb(null);
+                    var el = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-unread="true"]');
+                    cb(el ? { cat: el.getAttribute('data-category'), urg: el.getAttribute('data-urgency') } : null);
+                }).catch(function () { cb(null); });
+            }
+            function announce(n) {
+                ring(); toast(n);
+                newest(function (x) { play(x ? GiuSounds.forCategory(x.cat) : 'notify', x ? x.urg : null); });
+            }
+            function store(n) { try { sessionStorage.setItem(LAST, n); } catch (e) { } }
+
+            // 1) on every page load: ding if there are MORE unread notifications than the last page showed
+            var prev = 0; try { prev = parseInt(sessionStorage.getItem(LAST), 10) || 0; } catch (e) { }
+            var now = count();
+            if (now > prev) announce(now); else if (now > 0) ring();
+            store(now);
+
+            // 2) soft sounds for the result message of the last action
+            setTimeout(function () {
+                if (document.querySelector('.alert-danger')) play('error');
+                else if (document.querySelector('.alert-warning')) play('warning');
+                else if (document.querySelector('.alert-success')) play('success');
+            }, now > prev ? 900 : 150);
+
+            // 3) while the tab is open, check for new notifications every 25 seconds
+            setInterval(function () {
+                if (document.hidden) return;
+                fetch(bell.getAttribute('href'), { credentials: 'same-origin' }).then(function (r) {
+                    if (!r.ok || r.redirected) return null; return r.text();
+                }).then(function (html) {
+                    if (!html) return;
+                    var b = new DOMParser().parseFromString(html, 'text/html').querySelector('.app-navbar .nav-badge');
+                    var n = b ? (parseInt(b.textContent, 10) || 0) : 0, before = count();
+                    if (n !== before) { setCount(n); store(n); if (n > before) announce(n); }
+                }).catch(function () { });
+            }, 25000);
+        })();
+    </script>
+    <script>
+        // Highlights the menu entry of the page you are on (purely visual).
+        (function () {
+            var here = (location.pathname + location.search).toLowerCase();
+            document.querySelectorAll('.app-navbar a.dropdown-item, .app-navbar a.nav-link').forEach(function (a) {
+                if (a.getAttribute('href') === '#' || a.classList.contains('dropdown-toggle')) return;
+                if ((a.pathname + a.search).toLowerCase() !== here) return;
+                a.classList.add('active');
+                var dd = a.closest('.dropdown');
+                if (dd) { var t = dd.querySelector('.dropdown-toggle'); if (t) t.classList.add('active'); }
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+@model AddStudentViewModel
+@{
+    ViewData["Title"] = "Add student";
+}
+<div class="page-head">
+    <h1>Add a student</h1>
+    <p class="text-muted mb-0">Creates the person, the student record and the login. Fields marked * are required.</p>
+</div>
+<div class="card"><div class="card-body">
+    <form asp-action="AddStudent" method="post" novalidate>
+        <partial name="_NewAccountFields" model="Model" />
+
+        <h2 class="h6 section-label">Student details</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label asp-for="StudentNo" class="form-label required"></label>
+                <input asp-for="StudentNo" class="form-control" placeholder="13-1050" />
+                <span asp-validation-for="StudentNo" class="text-danger small"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="ProgramId" class="form-label required"></label>
+                <select asp-for="ProgramId" asp-items="Model.Programs" class="form-select">
+                    <option value="">— choose a program —</option>
+                </select>
+                <span asp-validation-for="ProgramId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="CurrentSemester" class="form-label required"></label>
+                <input asp-for="CurrentSemester" class="form-control" min="1" max="10" />
+                <span asp-validation-for="CurrentSemester" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Gpa" class="form-label"></label>
+                <input asp-for="Gpa" class="form-control" step="0.01" min="0.7" max="5" />
+                <span asp-validation-for="Gpa" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="LanguageLevel" class="form-label"></label>
+                <select asp-for="LanguageLevel" class="form-select">
+                    <option value="">—</option>
+                    <option>A1</option><option>A2</option><option>B1</option>
+                    <option>B2</option><option>C1</option><option>C2</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label asp-for="Cv" class="form-label"></label>
+                <input asp-for="Cv" class="form-control" placeholder="cv/firstname_lastname.pdf" />
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create student</button>
+            <a asp-action="People" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

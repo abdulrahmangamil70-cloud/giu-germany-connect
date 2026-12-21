@@ -1,0 +1,62 @@
+@model DoctorsIndexViewModel
+@{
+    ViewData["Title"] = "Our doctors";
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+<link rel="stylesheet" href="~/css/doctors.css" asp-append-version="true" />
+
+<div class="page-head">
+    <h1>Our doctors</h1>
+    <p class="text-muted mb-0">Signed in as <strong>@User.Identity!.Name</strong> &mdash; each doctor shows <strong>your personal rating</strong> and the class average.</p>
+</div>
+
+<div class="row g-4">
+    @foreach (var d in Model.Doctors)
+    {
+        var photo = Url.Content("~/img/" + d.Doctor.PhotoFile);
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100"><div class="card-body d-flex flex-column align-items-center text-center">
+                <div class="doctor-avatar" data-photo-box>
+                    <img src="@photo" alt="@d.Doctor.Name" />
+                    <span class="dr-initials">@d.Doctor.Initials</span>
+                </div>
+                <h2 class="h5 mt-3 mb-1">@d.Doctor.Name</h2>
+                <div class="badge text-bg-dark mb-2">@d.Doctor.Subject</div>
+                <div class="small text-muted mb-2">@d.Doctor.Department</div>
+                <div class="mb-2">
+                    @if (d.MyRating > 0)
+                    {
+                        <span class="badge text-bg-warning text-dark">
+                            Your rating: @d.MyRating / 5 &#9733;
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-light">Not rated by you yet</span>
+                    }
+                </div>
+                <div class="mb-3 small text-muted">
+                    @if (d.Count == 0)
+                    {
+                        <span>Class average: no ratings yet</span>
+                    }
+                    else
+                    {
+                        <span>Class average: <strong data-count-to="@d.Average.ToString("0.0", inv)" data-decimals="1">@d.Average.ToString("0.0", inv)</strong> <span class="text-warning">&#9733;</span> (@d.Count @(d.Count == 1 ? "student" : "students"))</span>
+                    }
+                </div>
+                <a asp-action="Profile" asp-route-id="@d.Doctor.Key" class="btn btn-primary mt-auto d-inline-flex align-items-center gap-1"><partial name="_Icon" model="@("doctor")" /><span>Open profile</span></a>
+            </div></div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-photo-box] img').forEach(function (img) {
+            function fail() { img.parentElement.classList.add('no-photo'); }
+            img.addEventListener('error', fail);
+            if (img.complete && img.naturalWidth === 0) fail();
+        });
+    </script>
+}

@@ -1,0 +1,44 @@
+@* Component 3 - student browsing. Two lists share this page:
+   all open opportunities (BrowseOpenOpportunities) or only the ones I am eligible for (ViewEligibleOpportunities). *@
+@model BrowseOpportunitiesViewModel
+@using GIUGermanyConnect.Web.Services
+@{ ViewData["Title"] = Model.EligibleOnly ? "Eligible opportunities" : "Open opportunities"; }
+<div class="page-head">
+    <h1>@(Model.EligibleOnly ? "Opportunities I am eligible for" : "Open opportunities")</h1>
+    <p class="text-muted mb-0">Only opportunities whose application window is open today are shown.</p>
+</div>
+<div class="card"><div class="card-body">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <div class="btn-group">
+            <a asp-action="Browse" asp-route-eligibleOnly="false" asp-route-type="@Model.Type" class="btn btn-sm @(Model.EligibleOnly ? "btn-outline-secondary" : "btn-secondary")">All open</a>
+            <a asp-action="Browse" asp-route-eligibleOnly="true" asp-route-type="@Model.Type" class="btn btn-sm @(Model.EligibleOnly ? "btn-secondary" : "btn-outline-secondary")">Eligible for me</a>
+        </div>
+        <div class="btn-group">
+            <a asp-action="Browse" asp-route-eligibleOnly="@Model.EligibleOnly" class="btn btn-sm @(Model.Type == null ? "btn-primary" : "btn-outline-primary")">All types</a>
+            @foreach (var t in OpportunityTypes.All)
+            {
+                <a asp-action="Browse" asp-route-eligibleOnly="@Model.EligibleOnly" asp-route-type="@t" class="btn btn-sm @(Model.Type == t ? "btn-primary" : "btn-outline-primary")">@t</a>
+            }
+        </div>
+    </div>
+    @if (Model.Rows.Rows.Count == 0)
+    {
+        <p class="text-muted fst-italic mb-0">@(Model.EligibleOnly ? "You are not eligible for any open opportunity of this type yet. Add completed courses and skills in My profile." : "No open opportunities of this type right now.")</p>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Opportunity</th><th>Type</th><th>Location</th><th>Closes</th><th>Seats left</th><th></th></tr></thead>
+            <tbody>
+            @foreach (System.Data.DataRow r in Model.Rows.Rows)
+            {
+                <tr>
+                    <td>@r["opportunity"]</td><td>@r["type"]</td><td>@r["location_mode"]</td>
+                    <td>@DataFormat.Cell(r["closing_date"])</td><td>@DataFormat.Cell(r["remaining_seats"])</td>
+                    <td class="text-end"><a asp-action="Details" asp-route-id="@r["opp_id"]" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"><partial name="_Icon" model="@("info")" /><span>Details</span></a></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div></div>

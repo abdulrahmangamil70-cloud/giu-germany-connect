@@ -1,0 +1,67 @@
+@model System.Data.DataTable
+@using GIUGermanyConnect.Web.Services
+@{ ViewData["Title"] = "My applications"; }
+<link rel="stylesheet" href="~/css/app-tracker.css" asp-append-version="true" />
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div><h1>My applications</h1><p class="text-muted mb-0">From <code>ViewMyApplications</code>. Only pending applications can be withdrawn.</p></div>
+    <a asp-action="Browse" class="btn btn-primary">Find opportunities</a>
+</div>
+@if (Model.Rows.Count > 0)
+{
+    <div class="app-tracker-list">
+        @foreach (System.Data.DataRow t in Model.Rows)
+        {
+            var ts = t["status"] as string ?? "";
+            <div class="card app-tracker" data-app="@t["app_id"]" data-status="@ts">
+                <div class="app-tracker-head">
+                    <span class="app-tracker-title">@t["opportunity"]</span>
+                    <span class="small text-muted">Application #@t["app_id"]</span>
+                </div>
+                <ol class="app-steps">
+                    <li class="app-bar" aria-hidden="true"><span class="app-bar-fill"></span></li>
+                    <li class="app-step" data-step="1"><span class="app-dot">1</span>Submitted</li>
+                    <li class="app-step" data-step="2"><span class="app-dot">2</span>Under review</li>
+                    <li class="app-step" data-step="3"><span class="app-dot">3</span>@(ts == "Accepted" || ts == "Rejected" ? ts : "Decision")</li>
+                </ol>
+                <div class="app-changed" hidden></div>
+            </div>
+        }
+    </div>
+}
+<div class="card"><div class="card-body">
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="text-muted fst-italic mb-0">You have not applied to anything yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>#</th><th>Opportunity</th><th>Type</th><th>Applied</th><th>Status</th><th>Decision</th><th>Next interview</th><th></th></tr></thead>
+            <tbody>
+            @foreach (System.Data.DataRow r in Model.Rows)
+            {
+                var status = r["status"] as string;
+                <tr>
+                    <td>@r["app_id"]</td><td>@r["opportunity"]</td><td>@r["type"]</td>
+                    <td>@DataFormat.Cell(r["app_date"])</td>
+                    <td><span class="badge status-badge @(status switch { "Accepted" => "text-bg-success", "Rejected" => "text-bg-danger", "Pending" => "text-bg-warning", _ => "text-bg-light" })">@status</span></td>
+                    <td>@DataFormat.Cell(r["decision_date"])</td><td>@DataFormat.Cell(r["next_interview"])</td>
+                    <td class="text-end">
+                        @if (status == "Pending")
+                        {
+                            <form asp-action="Withdraw" method="post" class="inline-form" onsubmit="return confirm('Withdraw this application? This cannot be undone.');">
+                                <input type="hidden" name="appId" value="@r["app_id"]" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div></div>
+
+@section Scripts {
+    <script src="~/js/app-tracker.js" asp-append-version="true"></script>
+}

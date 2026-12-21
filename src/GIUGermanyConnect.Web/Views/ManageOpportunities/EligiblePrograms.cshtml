@@ -1,0 +1,23 @@
+@model EligibleProgramsViewModel
+@{ ViewData["Title"] = "Eligible programs"; }
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div><h1>Eligible programs</h1><p class="text-muted mb-0">#@Model.OppId @Model.Title (@Model.Type). Students of these programs may apply.</p></div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to opportunities</a>
+</div>
+<div class="card"><div class="card-body">
+    <ul class="list-group list-group-flush mb-3">
+        @foreach (var p in Model.Current)
+        {
+            <li class="list-group-item px-0 d-flex justify-content-between"><span>@p.Text</span><span class="text-muted small">@p.Extra</span></li>
+        }
+        @if (Model.Current.Count == 0)
+        {
+            <li class="list-group-item px-0 text-muted fst-italic">No program is eligible yet, so no student can apply. Add at least one.</li>
+        }
+    </ul>
+    <form asp-action="AddEligibleProgram" method="post" class="d-flex gap-2" style="max-width:600px">
+        <input type="hidden" name="oppId" value="@Model.OppId" />
+        <select name="programId" asp-items="Model.Choices" class="form-select"><option value="">— choose a program —</option></select>
+        <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+</div></div>

@@ -1,0 +1,184 @@
+@model GradesViewModel
+@{
+    ViewData["Title"] = "My grades & progress";
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var rated = Model.Courses.Where(c => c.Score > 0).ToList();
+    var average = rated.Count == 0 ? 0.0 : rated.Average(c => (double)c.Score);
+    var creditPercent = Model.ProgramCredits > 0
+        ? Math.Min(100, (int)Math.Round(Model.DoneCredits * 100.0 / Model.ProgramCredits))
+        : 0;
+}
+<link rel="stylesheet" href="~/css/course-feedback.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/grades.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/grade-charts.css" asp-append-version="true" />
+
+<div class="page-head">
+    <h1>My grades &amp; progress</h1>
+    <p class="text-muted mb-0">Your numbers, and a chart of how <em>you</em> think you did in each course you completed.</p>
+</div>
+
+@if (Model.HasGrades)
+{
+    var gradeData = Model.Courses.Where(c => c.Grade.HasValue)
+        .Select(c => new { code = c.Code, title = c.Title, credits = c.CreditHours, semester = c.Semester, grade = c.Grade!.Value })
+        .ToList();
+    <section class="ga" id="ga-root" aria-label="Performance analytics">
+        <div class="ga-head">
+            <div>
+                <h2>Performance analytics</h2>
+                <span>Based on your recorded course grades. German scale: 1.0 is best, 4.0 is pass; dashed gold line = your weighted average.</span>
+            </div>
+            <span class="ga-standing" id="ga-standing">Calculated</span>
+        </div>
+        <div class="ga-kpis">
+            <div class="ga-kpi"><span class="ga-kpi-label">Weighted average</span><span class="ga-kpi-value" id="ga-avg">-</span><span class="ga-kpi-note" id="ga-avg-note">weighted by credit hours</span></div>
+            <div class="ga-kpi"><span class="ga-kpi-label">Best course</span><span class="ga-kpi-value" id="ga-best">-</span><span class="ga-kpi-note" id="ga-best-note"></span></div>
+            <div class="ga-kpi"><span class="ga-kpi-label">Needs work</span><span class="ga-kpi-value" id="ga-worst">-</span><span class="ga-kpi-note" id="ga-worst-note"></span></div>
+            <div class="ga-kpi"><span class="ga-kpi-label">Trend</span><span class="ga-kpi-value" id="ga-trend">-</span><span class="ga-kpi-note" id="ga-trend-note"></span></div>
+            <div class="ga-kpi"><span class="ga-kpi-label">Pass rate</span><span class="ga-kpi-value" id="ga-pass">-</span><span class="ga-kpi-note" id="ga-pass-note"></span></div>
+            <div class="ga-kpi"><span class="ga-kpi-label">Semesters tracked</span><span class="ga-kpi-value" id="ga-sem-count">-</span><span class="ga-kpi-note" id="ga-sem-note"></span></div>
+        </div>
+        <div class="ga-grid">
+            <div class="ga-card ga-wide"><div class="ga-title">Performance <small>average grade per semester (higher on the chart is better · hover points for course breakdown)</small></div><div class="ga-chart" id="ga-line"></div></div>
+            <div class="ga-card"><div class="ga-title">Grade by course <small>taller bar is a better grade · hover bars for comparison vs average</small></div><div class="ga-chart" id="ga-bars"></div></div>
+            <div class="ga-card"><div class="ga-title">Grade distribution <small>courses &amp; credit hours in each German grade band</small></div><div class="ga-chart" id="ga-donut"></div></div>
+            <div class="ga-card ga-wide ga-breakdown">
+                <div class="ga-title">Detailed grade breakdown <small>all recorded courses compared against your weighted average</small></div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th class="text-center">Semester</th>
+                                <th class="text-center">CH</th>
+                                <th class="text-center">Grade &amp; Band</th>
+                                <th class="text-end">Vs. Average</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ga-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <script type="application/json" id="gr-data">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(gradeData))</script>
+    </section>
+}
+else
+{
+    <div class="alert alert-info">No grades are recorded for you yet, so the performance charts are empty. Once your grades are entered, the charts appear here automatically.</div>
+}
+
+<div id="gr-root" data-rate-url="@Url.Action("SelfRate", "Grades")">
+    @Html.AntiForgeryToken()
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-card h-100"><div class="card-body">
+                <div class="kpi-label">GPA</div>
+                <div class="kpi-value">
+                    @if (Model.Gpa.HasValue)
+                    {
+                        <span data-count-to="@Model.Gpa.Value.ToString("0.00", inv)" data-decimals="2">@Model.Gpa.Value.ToString("0.00", inv)</span>
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </div>
+                <div class="kpi-note">Semester @Model.CurrentSemester</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-card h-100"><div class="card-body">
+                <div class="kpi-label">Completed courses</div>
+                <div class="kpi-value"><span data-count-to="@Model.Courses.Count" data-decimals="0">@Model.Courses.Count</span></div>
+                <div class="kpi-note">@Model.ProgramName</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-card h-100"><div class="card-body">
+                <div class="kpi-label">Credit hours</div>
+                <div class="kpi-value"><span data-count-to="@Model.DoneCredits" data-decimals="0">@Model.DoneCredits</span> <span class="kpi-of">/ @Model.ProgramCredits</span></div>
+                <div class="progress mt-2" role="progressbar" aria-label="Credit hours done" aria-valuenow="@creditPercent" aria-valuemin="0" aria-valuemax="100" style="height:10px">
+                    <div class="progress-bar bg-warning" data-fill="@creditPercent" style="width:@(creditPercent)%"></div>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-card h-100"><div class="card-body">
+                <div class="kpi-label">My average self-rating</div>
+                <div class="kpi-value"><span id="gr-avg" @Html.Raw(rated.Count == 0 ? "" : "data-count-to=\"" + average.ToString("0.0", inv) + "\" data-decimals=\"1\"")>@(rated.Count == 0 ? "-" : average.ToString("0.0", inv))</span> <span class="kpi-of">/ 5</span></div>
+                <div class="kpi-note"><span id="gr-rated">@rated.Count</span> of @Model.Courses.Count courses rated</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card"><div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <h2 class="h6 section-label mb-1">How I did in my courses</h2>
+                <p class="small text-muted mb-0">Click the stars to rate yourself: 1 = I struggled, 5 = excellent. The bars move as you rate. You can change a score any time.</p>
+            </div>
+            <div class="grade-legend small" aria-hidden="true">
+                <span><i class="dot dot-1"></i>1&ndash;2</span><span><i class="dot dot-3"></i>3</span><span><i class="dot dot-4"></i>4&ndash;5</span>
+            </div>
+        </div>
+
+        @if (Model.Courses.Count == 0)
+        {
+            <div class="alert alert-warning mb-0">
+                You have not recorded any completed course yet. Add them in
+                <a asp-controller="StudentProfile" asp-action="Index">My student profile</a> and they will appear here.
+            </div>
+        }
+        else
+        {
+            <div class="table-filter-bar mb-3">
+                <input type="search" id="grSearch" class="form-control form-control-sm" placeholder="Search a course by name or code&hellip;" aria-label="Search my completed courses" />
+                <span class="tf-count" id="grCount" aria-live="polite"></span>
+            </div>
+            <div id="gr-insight" class="grade-insight small mb-3" aria-live="polite"></div>
+
+            <div class="grade-chart">
+                @foreach (var c in Model.Courses)
+                {
+                    <div class="grade-row" data-course-id="@c.CourseId" data-score="@c.Score">
+                        <div class="grade-name">
+                            <span class="course-code">@c.Code</span>
+                            <span class="grade-title">@c.Title</span>
+                            <span class="small text-muted">@c.CreditHours CH &middot; Level @c.Level</span>
+                        </div>
+                        <div class="grade-bar-wrap">
+                            <div class="grade-track">
+                                <div class="grade-bar" data-level="@(c.Score >= 4 ? "high" : c.Score == 3 ? "mid" : c.Score > 0 ? "low" : "none")" style="--w:@(c.Score * 20)%"></div>
+                            </div>
+                            <span class="grade-label">@GradeScale.Labels[c.Score]</span>
+                        </div>
+                        <div class="grade-stars">
+                            <div class="star-rating star-rating-sm" role="radiogroup" aria-label="Rate yourself in @c.Code" data-my="@c.Score">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    <button type="button" class="star @(i <= c.Score ? "is-on" : "")" data-value="@i"
+                                            role="radio" aria-checked="@(i == c.Score ? "true" : "false")"
+                                            aria-label="@i @(i == 1 ? "star" : "stars"): @GradeScale.Labels[i]" title="@GradeScale.Labels[i]">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                            <polygon points="12,2.2 15.1,8.6 22,9.5 17,14.4 18.2,21.3 12,18 5.8,21.3 7,14.4 2,9.5 8.9,8.6" />
+                                        </svg>
+                                    </button>
+                                }
+                            </div>
+                            <div class="rating-status small" aria-live="polite"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div></div>
+</div>
+
+<noscript><style>.grade-bar { width: var(--w) !important; }</style></noscript>
+
+@section Scripts {
+    <script src="~/js/grades.js" asp-append-version="true"></script>
+    <script src="~/js/grade-charts.js" asp-append-version="true"></script>
+}

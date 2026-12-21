@@ -1,0 +1,60 @@
+@* Component 2 - agenda of one visit (dbo.ViewVisitAgenda).
+   Shared by the coordinator (CanEdit = true: add-item form) and the
+   partner professor (CanEdit = false: read only). *@
+@model VisitAgendaViewModel
+@{ ViewData["Title"] = $"Visit #{Model.VisitId} agenda"; }
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
+        <h1>Visit #@Model.VisitId agenda</h1>
+        <p class="text-muted mb-0">@Model.Professor at @Model.Faculty · @Model.Start.ToString("yyyy-MM-dd") to @Model.End.ToString("yyyy-MM-dd") ·
+            <span class="badge text-bg-light status-badge">@Model.Status</span></p>
+        @if (!string.IsNullOrEmpty(Model.Purpose)) { <p class="small mb-0">Purpose: @Model.Purpose</p> }
+    </div>
+    <a asp-action="Visits" class="btn btn-outline-secondary">Back to visits</a>
+</div>
+<div class="row g-4">
+    <div class="@(Model.CanEdit ? "col-lg-7" : "col-12")">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 section-label">Agenda</h2>
+            <partial name="_DataTable" model='new TableView(Model.Agenda, "No agenda items yet.")' />
+        </div></div>
+    </div>
+    @if (Model.CanEdit)
+    {
+        <div class="col-lg-5">
+            <div class="card"><div class="card-body">
+                <h2 class="h6 section-label">Add agenda item</h2>
+                <form asp-action="AddAgendaItem" method="post" novalidate class="row g-3">
+                    <input type="hidden" asp-for="NewItem.VisitId" />
+                    <div class="col-md-6">
+                        <label asp-for="NewItem.ActivityType" class="form-label required"></label>
+                        <select asp-for="NewItem.ActivityType" class="form-select">
+                            @foreach (var t in AgendaItemForm.Types) { <option>@t</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="NewItem.DateTime" class="form-label required"></label>
+                        <input asp-for="NewItem.DateTime" class="form-control" type="datetime-local"
+                               min="@Model.Start.ToString("yyyy-MM-dd")T00:00" max="@Model.End.ToString("yyyy-MM-dd")T23:59" />
+                        <span asp-validation-for="NewItem.DateTime" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="NewItem.Title" class="form-label required"></label>
+                        <input asp-for="NewItem.Title" class="form-control" />
+                        <span asp-validation-for="NewItem.Title" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="NewItem.Location" class="form-label"></label>
+                        <input asp-for="NewItem.Location" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="NewItem.Audience" class="form-label"></label>
+                        <input asp-for="NewItem.Audience" class="form-control" />
+                    </div>
+                    <div class="col-12"><button type="submit" class="btn btn-primary">Add item</button></div>
+                </form>
+            </div></div>
+        </div>
+    }
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

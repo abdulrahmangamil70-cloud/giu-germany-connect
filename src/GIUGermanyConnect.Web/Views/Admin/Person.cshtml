@@ -1,0 +1,68 @@
+@model PersonDetailsViewModel
+@{
+    ViewData["Title"] = Model.Text("full_name");
+    var id = Model.Text("person_id");
+    var status = Model.Text("account_status");
+    // status value -> button label shown to the admin
+    var actions = new (string Status, string Label, string Css)[]
+    {
+        ("Active", "Activate", "btn-success"),
+        ("Inactive", "Deactivate", "btn-outline-secondary"),
+        ("Suspended", "Suspend", "btn-outline-danger")
+    };
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="People">People</a></li>
+        <li class="breadcrumb-item active">@Model.Text("full_name")</li>
+    </ol>
+</nav>
+<div class="d-flex justify-content-end mb-2">
+    @* Component 5: send this person a notification *@
+    <a asp-controller="Notifications" asp-action="Send" asp-route-recipientId="@id" class="btn btn-sm btn-outline-primary">Send notification</a>
+</div>
+
+<partial name="_PersonInfo" model="Model" />
+
+<div class="row g-4 mt-1">
+    @* General Component e: activate / deactivate / suspend (Milestone 2 UpdateAccountStatus) *@
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 section-label">Account status</h2>
+            @if (Model.IsMe)
+            {
+                <p class="text-muted small mb-0">This is your own account. Another admin must change its status.</p>
+            }
+            else
+            {
+                <p class="small text-muted">Inactive and Suspended accounts cannot log in. A logged-in user is signed out on their next click.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var a in actions.Where(a => a.Status != status))
+                    {
+                        <form asp-action="SetStatus" method="post"
+                              onsubmit="return confirm('@a.Label @Model.Text("full_name")?');">
+                            <input type="hidden" name="id" value="@id" />
+                            <input type="hidden" name="status" value="@a.Status" />
+                            <button type="submit" class="btn @a.Css">@a.Label</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div></div>
+    </div>
+
+    @* Gives a login to sample-data people, or resets a forgotten password (new SetAccountPassword). *@
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 section-label">@(Model.Text("has_login") == "1" ? "Reset password" : "Set password")</h2>
+            <form asp-action="ResetPassword" method="post" class="row g-2">
+                <input type="hidden" name="PersonId" value="@id" />
+                <div class="col-sm-8">
+                    <input type="password" name="NewPassword" class="form-control" placeholder="New password (min. 8 characters)"
+                           minlength="8" required autocomplete="new-password" />
+                </div>
+                <div class="col-sm-4"><button type="submit" class="btn btn-primary w-100">Save</button></div>
+            </form>
+        </div></div>
+    </div>
+</div>

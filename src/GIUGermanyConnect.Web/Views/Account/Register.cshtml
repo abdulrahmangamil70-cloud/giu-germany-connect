@@ -1,0 +1,20 @@
+@model RegisterAdminViewModel
+@{
+    ViewData["Title"] = "Register as System Admin";
+}
+<div class="auth-wrap">
+    <div class="card auth-card auth-card-wide">
+        <div class="card-body p-4">
+            <h1 class="h3 mb-1">Register as System Admin</h1>
+            <p class="text-muted">Create your personal admin account. Fields marked * are required.</p>
+            <form asp-action="Register" method="post" novalidate>
+                <partial name="_NewAccountFields" model="Model" />
+                <button type="submit" class="btn btn-primary w-100">Create admin account</button>
+            </form>
+            <hr />
+            <p class="small text-muted mb-0">Already registered? <a asp-action="Login">Log in</a>.</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

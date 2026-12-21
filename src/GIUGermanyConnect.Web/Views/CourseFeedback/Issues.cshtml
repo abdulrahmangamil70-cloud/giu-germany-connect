@@ -1,0 +1,92 @@
+@model CourseIssuesViewModel
+@{
+    ViewData["Title"] = "Course issues & ratings";
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
+        <h1>Course issues &amp; ratings</h1>
+        <p class="text-muted mb-0">Problems reported by students and the average star rating of each course.</p>
+    </div>
+    <div class="btn-group" role="group" aria-label="Filter by status">
+        <a asp-action="Issues" class="btn btn-sm @(Model.Filter == "" ? "btn-primary" : "btn-outline-primary")">All</a>
+        <a asp-action="Issues" asp-route-status="Open" class="btn btn-sm @(Model.Filter == "Open" ? "btn-primary" : "btn-outline-primary")">Open</a>
+        <a asp-action="Issues" asp-route-status="Resolved" class="btn btn-sm @(Model.Filter == "Resolved" ? "btn-primary" : "btn-outline-primary")">Resolved</a>
+    </div>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+    <h2 class="h6 section-label">Reported issues (@Model.Issues.Count)</h2>
+    @if (Model.Issues.Count == 0)
+    {
+        <p class="text-muted fst-italic mb-0">No reports to show.</p>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>#</th><th>Course</th><th>Student</th><th>Type</th><th>Description</th><th>Sent</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var i in Model.Issues)
+            {
+                <tr>
+                    <td>@i.IssueId</td>
+                    <td>@i.CourseText</td>
+                    <td>@i.StudentName</td>
+                    <td>@i.Category</td>
+                    <td class="issue-text">@i.Description</td>
+                    <td class="text-nowrap small">@i.ReportedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td><span class="badge @(i.Status == "Resolved" ? "text-bg-success" : "text-bg-warning")">@i.Status</span></td>
+                    <td class="text-end text-nowrap">
+                        <form asp-action="SetIssueStatus" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@i.IssueId" />
+                            <input type="hidden" name="filter" value="@Model.Filter" />
+                            @if (i.Status == "Open")
+                            {
+                                <input type="hidden" name="status" value="Resolved" />
+                                <button type="submit" class="btn btn-sm btn-success">Mark resolved</button>
+                            }
+                            else
+                            {
+                                <input type="hidden" name="status" value="Open" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Reopen</button>
+                            }
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div></div>
+
+<div class="card"><div class="card-body">
+    <h2 class="h6 section-label">Average rating per course</h2>
+    @if (Model.Ratings.Count == 0)
+    {
+        <p class="text-muted fst-italic mb-0">No course has been rated yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Course</th><th style="width:40%">Average</th><th>Ratings</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Ratings)
+            {
+                <tr>
+                    <td>@r.CourseText</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1" role="progressbar" aria-label="Average rating" aria-valuenow="@r.Average.ToString("0.0", inv)" aria-valuemin="0" aria-valuemax="5" style="height:10px">
+                                <div class="progress-bar bg-warning" style="width:@((r.Average / 5.0 * 100).ToString("0", inv))%"></div>
+                            </div>
+                            <strong>@r.Average.ToString("0.0", inv)</strong> <span class="text-muted">/ 5</span>
+                        </div>
+                    </td>
+                    <td>@r.Count</td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div></div>

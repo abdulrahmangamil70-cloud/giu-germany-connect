@@ -1,0 +1,40 @@
+@model AddCompanyRepViewModel
+@{
+    ViewData["Title"] = "Add company representative";
+}
+<div class="page-head">
+    <h1>Add a company representative</h1>
+    <p class="text-muted mb-0">Industry partners who offer placements and thesis topics.</p>
+</div>
+<div class="card"><div class="card-body">
+    <form asp-action="AddCompanyRep" method="post" novalidate>
+        <partial name="_NewAccountFields" model="Model" />
+
+        <h2 class="h6 section-label">Company details</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label asp-for="CompanyName" class="form-label required"></label>
+                <input asp-for="CompanyName" class="form-control" />
+                <span asp-validation-for="CompanyName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Sector" class="form-label"></label>
+                <input asp-for="Sector" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Position" class="form-label"></label>
+                <input asp-for="Position" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Location" class="form-label"></label>
+                <input asp-for="Location" class="form-control" />
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create company representative</button>
+            <a asp-action="People" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

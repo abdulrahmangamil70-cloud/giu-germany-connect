@@ -1,0 +1,89 @@
+@* Renders one row of dbo.ViewPersonInfo: the common Person columns, then ONLY the
+   section of the person's role (General Component d: "including their role-specific details").
+   Used by Admin/Person and Account/MyProfile. *@
+@model PersonDetailsViewModel
+@{
+    var role = Model.Text("role");
+    var status = Model.Text("account_status");
+    var badge = status switch { "Active" => "bg-success", "Suspended" => "bg-danger", _ => "bg-secondary" };
+}
+
+<div class="card mb-4">
+    <div class="card-body d-flex flex-wrap gap-4 align-items-center">
+        @if (Model.Has("profile_picture"))
+        {
+            <img src="@Model.Text("profile_picture")" alt="Profile picture" class="avatar avatar-lg" />
+        }
+        else
+        {
+            @* first letter of the name, skipping titles such as "Dr." / "Prof." *@
+            var firstWord = Model.Text("full_name").Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                 .FirstOrDefault(w => !w.EndsWith('.')) ?? "?";
+            <span class="avatar avatar-lg avatar-initials">@firstWord[0]</span>
+        }
+        <div class="flex-grow-1">
+            <h1 class="h3 mb-1">@Model.Text("full_name")</h1>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="badge bg-primary">@role</span>
+                <span class="badge @badge">@status</span>
+                @if (Model.Text("is_topic_provider") == "1") { <span class="badge bg-info text-dark">Topic Provider</span> }
+                @if (Model.Has("interviewer_id")) { <span class="badge bg-info text-dark">Interviewer (@Model.Text("interviewer_role"))</span> }
+                @if (Model.Text("has_login") != "1") { <span class="badge bg-warning text-dark">No password yet</span> }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 section-label">General information</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Person ID</dt><dd class="col-sm-8">@Model.Text("person_id")</dd>
+                <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Model.Text("email")</dd>
+                <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">@Model.Text("phone")</dd>
+                <dt class="col-sm-4">Account status</dt><dd class="col-sm-8">@status</dd>
+            </dl>
+        </div></div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 section-label">@role details</h2>
+            <dl class="row mb-0">
+                @switch (role)
+                {
+                    case "Student":
+                        <dt class="col-sm-5">Student number</dt><dd class="col-sm-7">@Model.Text("student_no")</dd>
+                        <dt class="col-sm-5">Program</dt><dd class="col-sm-7">@Model.Text("program_name")</dd>
+                        <dt class="col-sm-5">Current semester</dt><dd class="col-sm-7">@Model.Text("current_semester")</dd>
+                        <dt class="col-sm-5">GPA</dt><dd class="col-sm-7">@Model.Text("gpa")</dd>
+                        <dt class="col-sm-5">Language level</dt><dd class="col-sm-7">@Model.Text("language_level")</dd>
+                        <dt class="col-sm-5">CV</dt><dd class="col-sm-7">@Model.Text("cv")</dd>
+                        break;
+                    case "GIU Academic":
+                        <dt class="col-sm-5">Academic rank</dt><dd class="col-sm-7">@Model.Text("academic_rank")</dd>
+                        <dt class="col-sm-5">Department</dt><dd class="col-sm-7">@Model.Text("department_name")</dd>
+                        break;
+                    case "Partner Professor":
+                        <dt class="col-sm-5">Title</dt><dd class="col-sm-7">@Model.Text("title")</dd>
+                        <dt class="col-sm-5">Partner department</dt><dd class="col-sm-7">@Model.Text("partner_department")</dd>
+                        <dt class="col-sm-5">Partner university</dt><dd class="col-sm-7">@Model.Text("partner_university")</dd>
+                        break;
+                    case "Company Representative":
+                        <dt class="col-sm-5">Company</dt><dd class="col-sm-7">@Model.Text("company_name")</dd>
+                        <dt class="col-sm-5">Sector</dt><dd class="col-sm-7">@Model.Text("sector")</dd>
+                        <dt class="col-sm-5">Position</dt><dd class="col-sm-7">@Model.Text("position")</dd>
+                        <dt class="col-sm-5">Location</dt><dd class="col-sm-7">@Model.Text("location")</dd>
+                        break;
+                    case "System Admin":
+                        <dd class="col-12 text-muted">System Admins manage accounts and the academic catalogue.</dd>
+                        break;
+                    default:
+                        <dd class="col-12 text-muted">This person has no role yet.</dd>
+                        break;
+                }
+            </dl>
+        </div></div>
+    </div>
+</div>

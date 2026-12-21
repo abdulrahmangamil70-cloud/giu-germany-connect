@@ -1,0 +1,73 @@
+@model SubmitThesisTopicViewModel
+@{ ViewData["Title"] = "Submit thesis topic"; }
+<div class="page-head"><h1>Submit a thesis topic</h1><p class="text-muted mb-0">You are the topic provider. Calls <code>SubmitThesisTopic</code>.</p></div>
+<div class="card"><div class="card-body">
+    <form asp-action="Submit" method="post" novalidate>
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <label asp-for="Title" class="form-label required"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="SupervisorId" class="form-label required"></label>
+                <select asp-for="SupervisorId" asp-items="Model.Supervisors" class="form-select"><option value="">— choose —</option></select>
+                <span asp-validation-for="SupervisorId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CoSupervisorId" class="form-label"></label>
+                <select asp-for="CoSupervisorId" asp-items="Model.CoSupervisors" class="form-select"><option value="">— none —</option></select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="AppOpenDate" class="form-label required"></label>
+                <input asp-for="AppOpenDate" class="form-control" type="date" />
+                <span asp-validation-for="AppOpenDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="AppCloseDate" class="form-label required"></label>
+                <input asp-for="AppCloseDate" class="form-control" type="date" />
+                <span asp-validation-for="AppCloseDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="Capacity" class="form-label required"></label>
+                <input asp-for="Capacity" class="form-control" type="number" min="1" />
+                <span asp-validation-for="Capacity" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="LocationMode" class="form-label required"></label>
+                <select asp-for="LocationMode" class="form-select">
+                    @foreach (var m in OpportunityTypes.LocationModes) { <option>@m</option> }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AgreementId" class="form-label"></label>
+                <select asp-for="AgreementId" asp-items="Model.Agreements" class="form-select"><option value="">— none —</option></select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ExpectedOutcomes" class="form-label"></label>
+                <input asp-for="ExpectedOutcomes" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="FundingInfo" class="form-label"></label>
+                <input asp-for="FundingInfo" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="TravelInfo" class="form-label"></label>
+                <input asp-for="TravelInfo" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="AccommodationInfo" class="form-label"></label>
+                <input asp-for="AccommodationInfo" class="form-control" />
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Submit topic</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

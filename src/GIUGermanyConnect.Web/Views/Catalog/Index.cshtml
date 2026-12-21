@@ -1,0 +1,59 @@
+@* Component 1 - catalogue overview (System Admin). Buttons lead to the three "add" forms. *@
+@model CatalogViewModel
+@{ ViewData["Title"] = "Academic catalogue"; }
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
+        <h1>Academic catalogue</h1>
+        <p class="text-muted mb-0">Programs, courses and partner universities.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="AddProgram" class="btn btn-primary">Add program</a>
+        <a asp-action="AddCourse" class="btn btn-outline-primary">Add course</a>
+        <a asp-action="AddPartnerUniversity" class="btn btn-outline-primary">Add partner university</a>
+    </div>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+    <h2 class="h6 section-label">Programs (@Model.Programs.Count)</h2>
+    <div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>ID</th><th>Name</th><th>Degree</th><th>Credit hours</th><th>Department</th><th>Faculty</th><th>Courses</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Programs)
+        {
+            <tr><td>@p.Id</td><td>@p.Name</td><td>@p.DegreeLevel</td><td>@p.CreditHours</td><td>@p.Department</td><td>@p.Faculty</td><td>@p.Courses</td>
+                <td class="text-end"><a asp-action="AddCourse" asp-route-programId="@p.Id" class="btn btn-sm btn-outline-secondary">+ course</a></td></tr>
+        }
+        </tbody>
+    </table></div>
+</div></div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 section-label">Courses (@Model.Courses.Count)</h2>
+            <div class="table-responsive" style="max-height:420px"><table class="table table-sm table-hover mb-0">
+                <thead class="table-light"><tr><th>Code</th><th>Title</th><th>CH</th><th>Level</th><th>Program</th></tr></thead>
+                <tbody>
+                @foreach (var c in Model.Courses)
+                {
+                    <tr><td>@c.Code</td><td>@c.Title</td><td>@c.CreditHours</td><td>@c.Level</td><td class="small">@c.Program</td></tr>
+                }
+                </tbody>
+            </table></div>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 section-label">Partner universities (@Model.Universities.Count)</h2>
+            <div class="table-responsive" style="max-height:420px"><table class="table table-sm table-hover mb-0">
+                <thead class="table-light"><tr><th>Name</th><th>Country</th><th>City</th><th>Status</th></tr></thead>
+                <tbody>
+                @foreach (var u in Model.Universities)
+                {
+                    <tr><td>@u.Name</td><td>@u.Country</td><td>@u.City</td><td><span class="badge text-bg-light status-badge">@u.Status</span></td></tr>
+                }
+                </tbody>
+            </table></div>
+        </div></div>
+    </div>
+</div>

@@ -1,0 +1,71 @@
+@* Component 3 - details of one opportunity (ViewOpportunityDetails) with the Apply form.
+   "What you are still missing" (ViewMissingRequirements) tells the student how to become eligible. *@
+@model OpportunityDetailsViewModel
+@using GIUGermanyConnect.Web.Services
+@{
+    ViewData["Title"] = Model.Text("title");
+    // Columns already shown in the header, or internal ids.
+    var skip = new[] { "opp_id", "title", "description", "type", "status" };
+}
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
+        <h1>@Model.Text("title")</h1>
+        <p class="text-muted mb-0">@Model.Text("type") · <span class="badge text-bg-light status-badge">@Model.Text("status")</span></p>
+    </div>
+    <a asp-action="Browse" class="btn btn-outline-secondary">Back to opportunities</a>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            @if (Model.Text("description").Length > 0) { <p>@Model.Text("description")</p> }
+            <dl class="row detail-list mb-0">
+                @foreach (System.Data.DataColumn c in Model.Details.Table.Columns)
+                {
+                    if (skip.Contains(c.ColumnName) || Model.Details[c] is DBNull) { continue; }
+                    <dt class="col-sm-4">@DataFormat.Header(c.ColumnName)</dt>
+                    <dd class="col-sm-8">@DataFormat.Cell(Model.Details[c])</dd>
+                }
+            </dl>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-4"><div class="card-body">
+            <h2 class="h6 section-label">Apply</h2>
+            @if (Model.MyApplicationId != null)
+            {
+                <p class="mb-2">You already applied (application #@Model.MyApplicationId, status <strong>@Model.MyApplicationStatus</strong>).</p>
+                <a asp-action="MyApplications" class="btn btn-sm btn-outline-primary">My applications</a>
+            }
+            else if (!Model.IsOpen)
+            {
+                <p class="text-muted mb-0">Applications are not open for this opportunity right now.</p>
+            }
+            else
+            {
+                <form asp-action="Apply" method="post">
+                    <input type="hidden" name="oppId" value="@Model.OppId" />
+                    <label for="info" class="form-label">Message / motivation (optional)</label>
+                    <textarea id="info" name="info" class="form-control mb-2" rows="3" maxlength="500"></textarea>
+                    <button type="submit" class="btn btn-primary w-100">Submit application</button>
+                </form>
+            }
+        </div></div>
+        <div class="card"><div class="card-body">
+            <h2 class="h6 section-label">What you are still missing</h2>
+            @if (Model.Missing.Rows.Count == 0)
+            {
+                <p class="text-success mb-0">✔ You have every required course and skill.</p>
+            }
+            else
+            {
+                <ul class="mb-2">
+                    @foreach (System.Data.DataRow r in Model.Missing.Rows)
+                    {
+                        <li><span class="text-muted">@r["requirement_type"]:</span> @r["missing_requirement"]</li>
+                    }
+                </ul>
+                <p class="small text-muted mb-0">Add these in <a asp-controller="StudentProfile" asp-action="Index">My student profile</a>. Your program must also be eligible.</p>
+            }
+        </div></div>
+    </div>
+</div>

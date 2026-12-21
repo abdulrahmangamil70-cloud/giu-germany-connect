@@ -1,0 +1,71 @@
+@* Component 4 - applications of one opportunity with all coordinator actions per row:
+   schedule interview (Pending), accept/reject (Pending), create participation (Accepted). *@
+@model ReviewApplicationsViewModel
+@using GIUGermanyConnect.Web.Services
+@{ ViewData["Title"] = "Applications"; var today = DateTime.Today.ToString("yyyy-MM-dd"); }
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div><h1>Applications</h1><p class="text-muted mb-0">#@Model.OppId @Model.Title · @Model.Type · capacity @Model.Capacity</p></div>
+    <a asp-controller="ManageOpportunities" asp-action="Index" class="btn btn-outline-secondary">Back to opportunities</a>
+</div>
+@if (Model.Applications.Rows.Count == 0)
+{
+    <div class="card"><div class="card-body"><p class="text-muted fst-italic mb-0">No applications for this opportunity yet.</p></div></div>
+}
+@foreach (System.Data.DataRow r in Model.Applications.Rows)
+{
+    var appId = (int)r["app_id"];
+    var status = r["status"] as string;
+    Model.Extras.TryGetValue(appId, out var extra);
+    <div class="card mb-3"><div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+                <h2 class="h6 mb-1">#@appId · @r["student_name"]
+                    <span class="badge status-badge ms-1 @(status switch { "Accepted" => "text-bg-success", "Rejected" => "text-bg-danger", "Pending" => "text-bg-warning", _ => "text-bg-light" })">@status</span></h2>
+                <div class="small text-muted">@r["program"] · GPA @DataFormat.Cell(r["gpa"]) · applied @DataFormat.Cell(r["app_date"]) · documents: @r["uploaded_documents"]</div>
+                @if (extra != null && extra.Interviews.Count > 0)
+                {
+                    <div class="small mt-1">Interviews: @string.Join(" | ", extra.Interviews)</div>
+                }
+                @if (extra?.ParticipationId != null)
+                {
+                    <div class="small mt-1 text-success">Participation #@extra.ParticipationId (@extra.ParticipationStatus)</div>
+                }
+            </div>
+            @if (status == "Pending")
+            {
+                <div class="d-flex gap-2 align-items-start">
+                    <form asp-action="Decide" method="post" onsubmit="return confirm('Accept this application? The student will be notified.');">
+                        <input type="hidden" name="appId" value="@appId" /><input type="hidden" name="oppId" value="@Model.OppId" />
+                        <input type="hidden" name="decision" value="Accepted" />
+                        <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                    </form>
+                    <form asp-action="Decide" method="post" onsubmit="return confirm('Reject this application? The student will be notified.');">
+                        <input type="hidden" name="appId" value="@appId" /><input type="hidden" name="oppId" value="@Model.OppId" />
+                        <input type="hidden" name="decision" value="Rejected" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                    </form>
+                </div>
+            }
+        </div>
+        @if (status == "Pending")
+        {
+            <form asp-action="ScheduleInterview" method="post" class="row g-2 align-items-end mt-2">
+                <input type="hidden" name="AppId" value="@appId" /><input type="hidden" name="OppId" value="@Model.OppId" />
+                <div class="col-auto"><label class="form-label small mb-0">Interview date</label><input type="date" name="Date" min="@today" class="form-control form-control-sm" required /></div>
+                <div class="col-auto"><label class="form-label small mb-0">Time</label><input type="time" name="Time" class="form-control form-control-sm" required /></div>
+                <div class="col-auto"><label class="form-label small mb-0">Mode</label>
+                    <select name="LocationMode" class="form-select form-select-sm">@foreach (var m in ReviewApplicationsViewModel.InterviewModes) { <option>@m</option> }</select></div>
+                <div class="col-auto"><button type="submit" class="btn btn-sm btn-outline-primary">Schedule interview</button></div>
+            </form>
+        }
+        @if (status == "Accepted" && extra?.ParticipationId == null && Model.ParticipationAllowed)
+        {
+            <form asp-action="CreateParticipation" method="post" class="row g-2 align-items-end mt-2">
+                <input type="hidden" name="AppId" value="@appId" /><input type="hidden" name="OppId" value="@Model.OppId" />
+                <div class="col-auto"><label class="form-label small mb-0">Participation start</label><input type="date" name="StartDate" class="form-control form-control-sm" required /></div>
+                <div class="col-auto"><label class="form-label small mb-0">End</label><input type="date" name="EndDate" class="form-control form-control-sm" required /></div>
+                <div class="col-auto"><button type="submit" class="btn btn-sm btn-primary">Create participation</button></div>
+            </form>
+        }
+    </div></div>
+}

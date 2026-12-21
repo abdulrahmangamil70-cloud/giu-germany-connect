@@ -1,0 +1,11 @@
+@model MyInterviewsViewModel
+@{ ViewData["Title"] = "My interviews"; }
+<div class="page-head"><h1>My interviews</h1><p class="text-muted mb-0">From <code>ViewMyInterviews</code>.</p></div>
+<div class="card mb-4"><div class="card-body">
+    <h2 class="h6 section-label">Upcoming</h2>
+    <partial name="_DataTable" model='new TableView(Model.Upcoming, "No upcoming interviews.", "timing")' />
+</div></div>
+<div class="card"><div class="card-body">
+    <h2 class="h6 section-label">Past</h2>
+    <partial name="_DataTable" model='new TableView(Model.Past, "No past interviews.", "timing")' />
+</div></div>

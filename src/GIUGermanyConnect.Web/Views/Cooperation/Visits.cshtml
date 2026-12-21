@@ -1,0 +1,31 @@
+@model System.Data.DataTable
+@using GIUGermanyConnect.Web.Services
+@{ ViewData["Title"] = "My coordinated visits"; }
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div><h1>My coordinated visits</h1><p class="text-muted mb-0">From <code>ViewMyCoordinatedVisits</code>. Open a visit to see or add agenda items.</p></div>
+    <a asp-action="ScheduleVisit" class="btn btn-primary">Schedule a visit</a>
+</div>
+<div class="card"><div class="card-body">
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="text-muted fst-italic mb-0">You do not coordinate any visits yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Visit</th><th>Visiting professor</th><th>Start</th><th>End</th><th>Status</th><th>Agenda items</th><th></th></tr></thead>
+            <tbody>
+            @foreach (System.Data.DataRow r in Model.Rows)
+            {
+                <tr>
+                    <td>#@r["visit_id"]</td><td>@r["visiting_professor"]</td>
+                    <td>@DataFormat.Cell(r["start_date"])</td><td>@DataFormat.Cell(r["end_date"])</td>
+                    <td><span class="badge text-bg-light status-badge">@r["status"]</span></td>
+                    <td>@r["number_of_agenda_items"]</td>
+                    <td class="text-end"><a asp-action="Agenda" asp-route-id="@r["visit_id"]" class="btn btn-sm btn-outline-primary">Agenda</a></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div></div>

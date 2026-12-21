@@ -1,0 +1,56 @@
+@model CreateMobilityAgreementViewModel
+@{ ViewData["Title"] = "New mobility agreement"; }
+<div class="page-head"><h1>New mobility agreement</h1><p class="text-muted mb-0">You will be the coordinator. Calls <code>CreateMobilityAgreement</code>.</p></div>
+<div class="card"><div class="card-body">
+    <form asp-action="CreateAgreement" method="post" novalidate>
+        <div class="row g-3 mb-4">
+            <div class="col-md-8">
+                <label asp-for="Title" class="form-label required"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PartnerUniId" class="form-label required"></label>
+                <select asp-for="PartnerUniId" asp-items="Model.Universities" class="form-select"><option value="">— choose —</option></select>
+                <span asp-validation-for="PartnerUniId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="StartDate" class="form-label required"></label>
+                <input asp-for="StartDate" class="form-control" type="date" />
+                <span asp-validation-for="StartDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="EndDate" class="form-label required"></label>
+                <input asp-for="EndDate" class="form-control" type="date" />
+                <span asp-validation-for="EndDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="SeatQuota" class="form-label required"></label>
+                <input asp-for="SeatQuota" class="form-control" type="number" min="1" />
+                <span asp-validation-for="SeatQuota" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="TuitionArrangement" class="form-label"></label>
+                <input asp-for="TuitionArrangement" class="form-control" placeholder="e.g. Tuition waived at host" />
+            </div>
+            <div class="col-12">
+                <label asp-for="Scope" class="form-label"></label>
+                <input asp-for="Scope" class="form-control" />
+            </div>
+            <div class="col-12"><p class="small text-muted mb-0">Fill in at least one of the two terms below.</p></div>
+            <div class="col-md-6">
+                <label asp-for="ExchangeTerms" class="form-label"></label>
+                <textarea asp-for="ExchangeTerms" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DoubleDegreeTerms" class="form-label"></label>
+                <textarea asp-for="DoubleDegreeTerms" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create agreement</button>
+            <a asp-action="Agreements" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

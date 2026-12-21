@@ -1,0 +1,6 @@
+@model System.Data.DataTable
+@{ ViewData["Title"] = "My participations"; }
+<div class="page-head"><h1>My participations</h1><p class="text-muted mb-0">Programs you were accepted to (<code>ViewMyParticipations</code>).</p></div>
+<div class="card"><div class="card-body">
+    <partial name="_DataTable" model='new TableView(Model, "You have no participations yet. They are created after an application is accepted.")' />
+</div></div>

@@ -1,0 +1,62 @@
+
+
+.kpi-card .kpi-label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #5f5a50); }
+.kpi-card .kpi-value { font-family: 'Jost', 'DM Sans', sans-serif; font-weight: 800; font-size: 2.1rem; line-height: 1.1; }
+.kpi-card .kpi-of { font-size: 1rem; font-weight: 600; color: var(--muted, #5f5a50); }
+.kpi-card .kpi-note { font-size: .8rem; color: var(--muted, #5f5a50); }
+
+.grade-legend { display: flex; gap: .9rem; align-items: center; }
+.grade-legend .dot { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--de-black, #111); margin-right: .3rem; vertical-align: -1px; }
+.dot-1 { background: var(--de-red, #dd0000); }
+.dot-3 { background: var(--de-gold, #ffce00); }
+.dot-4 { background: #2e9d57; }
+
+.grade-insight { padding: .5rem .75rem; border: 2px dashed var(--de-black, #111); border-radius: 8px; background: var(--de-gold-soft, #fff3b8); }
+.grade-insight:empty { display: none; }
+
+.grade-chart { display: flex; flex-direction: column; gap: .9rem; }
+.grade-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.1fr) minmax(160px, 1.6fr) 250px;
+    gap: .75rem 1.25rem;
+    align-items: center;
+    padding-bottom: .9rem;
+    border-bottom: 1px solid rgba(0, 0, 0, .1);
+}
+.grade-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.grade-name { display: flex; flex-direction: column; gap: .1rem; }
+.grade-title { font-weight: 600; line-height: 1.2; }
+
+.grade-bar-wrap { display: flex; align-items: center; gap: .6rem; }
+.grade-track {
+    flex: 1;
+    height: 22px;
+    background: repeating-linear-gradient(135deg, #f1ece0 0 6px, #e7dfcc 6px 12px);
+    border: 2px solid var(--de-black, #111);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.grade-bar {
+    height: 100%;
+    width: 0;
+    border-right: 2px solid var(--de-black, #111);
+    border-radius: 0 999px 999px 0;
+    transition: width .9s cubic-bezier(.2, .9, .3, 1), background-color .4s ease;
+}
+.grade-bar.is-in { width: var(--w, 0%); }
+.grade-bar[data-level="none"] { border-right: 0; }
+.grade-bar[data-level="low"]  { background: var(--de-red, #dd0000); }
+.grade-bar[data-level="mid"]  { background: var(--de-gold, #ffce00); }
+.grade-bar[data-level="high"] { background: #2e9d57; }
+.grade-label { min-width: 6.2rem; font-size: .85rem; font-weight: 700; }
+
+.grade-stars { text-align: left; }
+.star-rating-sm .star svg { width: 28px; height: 28px; }
+.grade-stars .rating-status { min-height: 1.2rem; margin-bottom: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 767.98px) {
+    .grade-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .grade-bar { transition: none !important; }
+}

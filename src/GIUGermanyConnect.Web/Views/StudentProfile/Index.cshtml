@@ -1,0 +1,90 @@
+@* Component 1 - the student's own profile.  *@
+@model StudentProfileViewModel
+@{ ViewData["Title"] = "My student profile"; }
+<div class="page-head"><h1>My student profile</h1><p class="text-muted mb-0">Data from <code>ViewMyProfile</code>. <a asp-controller="Grades" asp-action="Index">See my grades &amp; progress chart &rarr;</a></p></div>
+
+@if (Model.Profile == null)
+{
+    <div class="alert alert-warning">No student profile was found for your account. Ask the System Admin to check your student record.</div>
+}
+else
+{
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 section-label">Academic record</h2>
+            <dl class="detail-list mb-0">
+                <dt>Name</dt><dd>@Model.Text("full_name")</dd>
+                <dt>Student number</dt><dd>@Model.Text("student_no")</dd>
+                <dt>Program</dt><dd>@Model.Text("program") (@Model.Text("degree_level"))</dd>
+                <dt>Department</dt><dd>@Model.Text("department")</dd>
+                <dt>Faculty</dt><dd>@Model.Text("faculty")</dd>
+                <dt>Current semester</dt><dd>@Model.Text("current_semester")</dd>
+                <dt>GPA</dt><dd>@Model.Text("gpa")</dd>
+                <dt>Language level</dt><dd>@Model.Text("language_level")</dd>
+                <dt>CV</dt><dd>@Model.Text("cv")</dd>
+            </dl>
+        </div></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card mb-4"><div class="card-body">
+            <h2 class="h6 section-label">Update my profile</h2>
+            <p class="small text-muted">Fill only what you want to change; empty fields keep their current value.</p>
+            <form asp-action="Update" method="post" class="row g-3">
+                <div class="col-md-3">
+                    <label asp-for="Update.CurrentSemester" class="form-label"></label>
+                    <input asp-for="Update.CurrentSemester" class="form-control" type="number" min="1" max="10" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Update.LanguageLevel" class="form-label"></label>
+                    <select asp-for="Update.LanguageLevel" class="form-select">
+                        <option value="">(keep)</option>
+                        <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="Update.Cv" class="form-label"></label>
+                    <input asp-for="Update.Cv" class="form-control" placeholder="e.g. cv_2026.pdf" />
+                </div>
+                <div class="col-12"><button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-1"><partial name="_Icon" model="@("save")" /><span>Save changes</span></button></div>
+            </form>
+        </div></div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100"><div class="card-body">
+                    <h2 class="h6 section-label">Completed courses (@Model.CompletedCourses.Count)</h2>
+                    <ul class="list-group list-group-flush mb-3">
+                        @foreach (var c in Model.CompletedCourses)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between"><span>@c.Text</span><span class="text-muted small">@c.Extra</span></li>
+                        }
+                        @if (Model.CompletedCourses.Count == 0) { <li class="list-group-item px-0 text-muted fst-italic">None recorded yet.</li> }
+                    </ul>
+                    <form asp-action="AddCourse" method="post" class="d-flex gap-2">
+                        <select name="courseId" asp-items="Model.CourseChoices" class="form-select form-select-sm">
+                            <option value="">— choose a course —</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Add course</button>
+                    </form>
+                </div></div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100"><div class="card-body">
+                    <h2 class="h6 section-label">My skills (@Model.Skills.Count)</h2>
+                    <div class="mb-3">
+                        @foreach (var s in Model.Skills) { <span class="badge text-bg-primary me-1 mb-1">@s.Text</span> }
+                        @if (Model.Skills.Count == 0) { <span class="text-muted fst-italic">No skills added yet.</span> }
+                    </div>
+                    <form asp-action="AddSkill" method="post" class="d-flex gap-2">
+                        <select name="skillId" asp-items="Model.SkillChoices" class="form-select form-select-sm">
+                            <option value="">— choose a skill —</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Add skill</button>
+                    </form>
+                </div></div>
+            </div>
+        </div>
+    </div>
+</div>
+}

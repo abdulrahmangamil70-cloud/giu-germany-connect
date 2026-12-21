@@ -1,0 +1,22 @@
+@model PersonDetailsViewModel
+@{
+    ViewData["Title"] = "My profile";
+}
+<partial name="_PersonInfo" model="Model" />
+
+@* BONUS 1: profile picture upload. enctype="multipart/form-data" is REQUIRED,
+   otherwise the browser sends only the file name, not the file. *@
+<div class="card mt-4">
+    <div class="card-body">
+        <h2 class="h6 section-label">Profile picture</h2>
+        <form asp-action="UploadPicture" method="post" enctype="multipart/form-data" class="row g-2 align-items-center">
+            <div class="col-md-8">
+                <input type="file" name="picture" accept=".jpg,.jpeg,.png,.gif,.webp" class="form-control" />
+                <div class="form-text">JPG, PNG, GIF or WEBP, at most 2 MB.</div>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">Upload</button>
+            </div>
+        </form>
+    </div>
+</div>

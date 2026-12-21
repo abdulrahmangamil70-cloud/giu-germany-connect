@@ -1,0 +1,264 @@
+@* Dashboard after login: one card per role the user has.
+   Each card lists the entry points of the components for that role. *@
+@{
+    ViewData["Title"] = "Home";
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+
+@model HomeBannerViewModel
+
+<div class="flag-logo flag-logo-hero" role="img" aria-label="The German flag with GIU on the left, CONNECT on the right, and the GIU Germany Connect logo in its middle">
+    <div class="flag-band-black"></div>
+    <div class="flag-band-red"></div>
+    <div class="flag-band-gold"></div>
+    <div class="flag-text">
+        <div class="flag-row flag-row-black">
+            <span class="ft-title">GIU Germany Connect</span>
+            <span class="ft-side">Cairo &rarr; Germany</span>
+        </div>
+        <div class="flag-row flag-row-red flag-row-center">
+            <span class="flag-side-word flag-side-word-left">GIU</span>
+            <span class="flag-side-word flag-side-word-right">CONNECT</span>
+        </div>
+        <div class="flag-row flag-row-gold">
+            <span class="ft-title">Welcome back</span>
+            <span class="ft-side">@string.Join(" · ", User.GetRoles().Select(Roles.Label))</span>
+        </div>
+    </div>
+    <div class="flag-logo-badge"><img src="~/img/logo.svg" alt="GIU Germany Connect logo" /></div>
+</div>
+
+@if (Model.Partners + Model.Courses > 0)
+{
+    <div class="home-stats">
+        <div class="home-stat"><span class="home-stat-num" data-count-to="@Model.Partners" data-decimals="0">@Model.Partners</span><span class="home-stat-label">Partner universities</span></div>
+        <div class="home-stat"><span class="home-stat-num" data-count-to="@Model.Countries" data-decimals="0">@Model.Countries</span><span class="home-stat-label">Countries</span></div>
+        <div class="home-stat"><span class="home-stat-num" data-count-to="@Model.Courses" data-decimals="0">@Model.Courses</span><span class="home-stat-label">Courses</span></div>
+    </div>
+}
+
+@if (Model.Logos.Count > 0)
+{
+    <div class="partner-strip" aria-label="Our partner universities">
+        <div class="partner-strip-title">Our partners</div>
+        <div class="partner-track">
+            @for (var round = 0; round < 2; round++)
+            {
+                foreach (var l in Model.Logos)
+                {
+                    <a class="partner-logo" asp-controller="Universities" asp-action="Index" title="@l.Name"
+                       aria-hidden="@(round == 1 ? "true" : null)" tabindex="@(round == 1 ? "-1" : null)"><img src="~/img/universities/@(l.Slug).jpg" alt="@(round == 0 ? l.Name : "")" loading="lazy" /></a>
+                }
+            }
+        </div>
+    </div>
+}
+
+<div class="page-head hero">
+    <span class="hero-eyebrow">GIU Germany Connect</span>
+    <div class="hero-name-band">
+        <h1 class="mb-0">Hello, @User.Identity!.Name</h1>
+        @if (User.IsInRole(Roles.Student) && !string.IsNullOrWhiteSpace(Model.StudentNo))
+        {
+            <div class="hero-student-id">
+                <span class="hero-id-pill">Student ID: <strong>@Model.StudentNo</strong></span>
+                @if (!string.IsNullOrWhiteSpace(Model.StudentProgram))
+                {
+                    <span class="hero-program-pill">@Model.StudentProgram</span>
+                }
+            </div>
+        }
+    </div>
+    <p class="mb-0">You are signed in as: @string.Join(", ", User.GetRoles().Select(Roles.Label)). Pick a card below to get started.</p>
+</div>
+
+<div class="row g-4">
+    @if (User.IsInRole(Roles.SystemAdmin))
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card role-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center gap-2"><span class="card-title-icon"><partial name="_Icon" model="@("admin")" /></span><span>System Admin</span></h5>
+                    <div class="list-group list-group-flush">
+                        <a class="list-group-item list-group-item-action" asp-controller="Admin" asp-action="People"><span class="lg-item-main"><partial name="_Icon" model="@("users")" /><span>View people &amp; manage accounts</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Admin" asp-action="AddStudent"><span class="lg-item-main"><partial name="_Icon" model="@("user-plus")" /><span>Add a student</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Admin" asp-action="AddAcademic"><span class="lg-item-main"><partial name="_Icon" model="@("user-plus")" /><span>Add a GIU academic</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Admin" asp-action="AddPartnerProfessor"><span class="lg-item-main"><partial name="_Icon" model="@("user-plus")" /><span>Add a partner professor</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Admin" asp-action="AddCompanyRep"><span class="lg-item-main"><partial name="_Icon" model="@("user-plus")" /><span>Add a company representative</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Catalog" asp-action="Index"><span class="lg-item-main"><partial name="_Icon" model="@("catalog")" /><span>Academic catalogue (programs, courses, partners)</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="CourseFeedback" asp-action="Issues"><span class="lg-item-main"><partial name="_Icon" model="@("alert")" /><span>Course issues &amp; ratings</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Notifications" asp-action="Send"><span class="lg-item-main"><partial name="_Icon" model="@("send")" /><span>Send a notification</span></span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (User.IsInRole(Roles.Student))
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card role-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center gap-2"><span class="card-title-icon"><partial name="_Icon" model="@("student")" /></span><span>Student</span></h5>
+                    <div class="list-group list-group-flush">
+                        <a class="list-group-item list-group-item-action" asp-controller="StudentProfile" asp-action="Index"><span class="lg-item-main"><partial name="_Icon" model="@("profile")" /><span>My student profile, courses &amp; skills</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="CourseFeedback" asp-action="Index"><span class="lg-item-main"><partial name="_Icon" model="@("star")" /><span>My courses (rate &amp; report)</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Grades" asp-action="Index"><span class="lg-item-main"><partial name="_Icon" model="@("chart")" /><span>My grades &amp; progress</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Opportunities" asp-action="Browse"><span class="lg-item-main"><partial name="_Icon" model="@("compass")" /><span>Browse &amp; apply to opportunities</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Opportunities" asp-action="MyApplications"><span class="lg-item-main"><partial name="_Icon" model="@("file")" /><span>My applications</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="MyProgress" asp-action="Interviews"><span class="lg-item-main"><partial name="_Icon" model="@("calendar")" /><span>My interviews</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="MyProgress" asp-action="Participations"><span class="lg-item-main"><partial name="_Icon" model="@("award")" /><span>My participations</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Doctors" asp-action="Index"><span class="lg-item-main"><partial name="_Icon" model="@("doctor")" /><span>GIU doctors</span></span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (User.IsInRole(Roles.CooperationCoordinator))
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card role-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center gap-2"><span class="card-title-icon"><partial name="_Icon" model="@("cooperation")" /></span><span>Cooperation Coordinator</span></h5>
+                    <div class="list-group list-group-flush">
+                        <a class="list-group-item list-group-item-action" asp-controller="Cooperation" asp-action="Agreements"><span class="lg-item-main"><partial name="_Icon" model="@("file")" /><span>Cooperation agreements</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Cooperation" asp-action="Visits"><span class="lg-item-main"><partial name="_Icon" model="@("calendar")" /><span>Professor visits</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Reports" asp-action="PartnerDashboard"><span class="lg-item-main"><partial name="_Icon" model="@("chart")" /><span>Partner dashboard</span></span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (User.IsInRole(Roles.ProgramCoordinator))
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card role-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center gap-2"><span class="card-title-icon"><partial name="_Icon" model="@("programs")" /></span><span>Program Coordinator</span></h5>
+                    <div class="list-group list-group-flush">
+                        <a class="list-group-item list-group-item-action" asp-controller="ManageOpportunities" asp-action="CreateShortProgram"><span class="lg-item-main"><partial name="_Icon" model="@("plus")" /><span>New short program</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="ManageOpportunities" asp-action="Index"><span class="lg-item-main"><partial name="_Icon" model="@("table")" /><span>Opportunities, applications &amp; decisions</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Reports" asp-action="FillRates"><span class="lg-item-main"><partial name="_Icon" model="@("chart")" /><span>Opportunity fill rates</span></span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (User.IsInRole(Roles.GIUAcademic))
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card role-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center gap-2"><span class="card-title-icon"><partial name="_Icon" model="@("research")" /></span><span>GIU Academic</span></h5>
+                    <div class="list-group list-group-flush">
+                        <a class="list-group-item list-group-item-action" asp-controller="Research" asp-action="Index"><span class="lg-item-main"><partial name="_Icon" model="@("research")" /><span>My research projects</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Research" asp-action="Create"><span class="lg-item-main"><partial name="_Icon" model="@("plus")" /><span>New research project</span></span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (User.IsInRole(Roles.PartnerProfessor))
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card role-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center gap-2"><span class="card-title-icon"><partial name="_Icon" model="@("partner")" /></span><span>Partner Professor</span></h5>
+                    <div class="list-group list-group-flush">
+                        <a class="list-group-item list-group-item-action" asp-controller="PartnerVisits" asp-action="Visits"><span class="lg-item-main"><partial name="_Icon" model="@("calendar")" /><span>My visits &amp; agendas</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="PartnerVisits" asp-action="RequestVisit"><span class="lg-item-main"><partial name="_Icon" model="@("send")" /><span>Request a visit</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Research" asp-action="Join"><span class="lg-item-main"><partial name="_Icon" model="@("research")" /><span>Research projects</span></span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (User.IsInRole(Roles.TopicProvider))
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card role-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center gap-2"><span class="card-title-icon"><partial name="_Icon" model="@("thesis")" /></span><span>Topic Provider</span></h5>
+                    <div class="list-group list-group-flush">
+                        <a class="list-group-item list-group-item-action" asp-controller="ThesisTopics" asp-action="Submit"><span class="lg-item-main"><partial name="_Icon" model="@("plus")" /><span>Submit a thesis topic</span></span></a>
+                        <a class="list-group-item list-group-item-action" asp-controller="ThesisTopics" asp-action="Index"><span class="lg-item-main"><partial name="_Icon" model="@("thesis")" /><span>My thesis topics</span></span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="col-md-6 col-lg-4">
+        <div class="card role-card h-100">
+            <div class="card-body">
+                <h5 class="card-title d-flex align-items-center gap-2"><span class="card-title-icon"><partial name="_Icon" model="@("profile")" /></span><span>My account</span></h5>
+                <div class="list-group list-group-flush">
+                    <a class="list-group-item list-group-item-action" asp-controller="Account" asp-action="MyProfile"><span class="lg-item-main"><partial name="_Icon" model="@("profile")" /><span>My profile &amp; picture</span></span></a>
+                    <a class="list-group-item list-group-item-action" asp-controller="Notifications" asp-action="Index"><span class="lg-item-main"><partial name="_Icon" model="@("bell")" /><span>My notifications</span></span></a>
+                    <a class="list-group-item list-group-item-action" asp-controller="Universities" asp-action="Index"><span class="lg-item-main"><partial name="_Icon" model="@("university")" /><span>Partner universities &amp; maps</span></span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (User.IsInRole(Roles.Student))
+    {
+        <div class="col-md-12 col-lg-4">
+            <div class="card role-card grades-grid-card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <h5 class="card-title d-flex align-items-center gap-2 mb-0">
+                            <span class="card-title-icon"><partial name="_Icon" model="@("table")" /></span>
+                            <span>My grades</span>
+                        </h5>
+                        @if (Model.StudentGpa.HasValue)
+                        {
+                            <span class="badge text-bg-warning text-dark">GPA @Model.StudentGpa.Value.ToString("0.00", inv)</span>
+                        }
+                    </div>
+                    <p class="small text-muted mb-2">
+                        German scale (1.0 = best, 4.0 = pass)
+                        @if (Model.GradesAreEstimated)
+                        {
+                            <span>&middot; Sample preview</span>
+                        }
+                    </p>
+                    <div class="table-responsive home-grades-wrap flex-grow-1">
+                        <table class="table table-sm table-hover align-middle mb-0 home-grades-table">
+                            <thead>
+                                <tr>
+                                    <th>Course</th>
+                                    <th class="text-center">CH</th>
+                                    <th class="text-center">Sem</th>
+                                    <th class="text-end">Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var g in Model.StudentGrades)
+                                {
+                                    var tier = g.Grade <= 1.5m ? "grade-pill-great"
+                                             : g.Grade <= 2.3m ? "grade-pill-good"
+                                             : g.Grade <= 3.3m ? "grade-pill-ok"
+                                             : "grade-pill-pass";
+                                    <tr>
+                                        <td>
+                                            <div class="hg-code">@g.Code</div>
+                                            <div class="hg-title">@g.Title</div>
+                                        </td>
+                                        <td class="text-center">@g.CreditHours</td>
+                                        <td class="text-center">@g.Semester</td>
+                                        <td class="text-end"><span class="grade-pill @tier">@g.Grade.ToString("0.0", inv)</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center">
+                        <span class="small text-muted">@Model.StudentGrades.Count courses</span>
+                        <a class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" asp-controller="Grades" asp-action="Index">
+                            <partial name="_Icon" model="@("chart")" /><span>Full charts</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

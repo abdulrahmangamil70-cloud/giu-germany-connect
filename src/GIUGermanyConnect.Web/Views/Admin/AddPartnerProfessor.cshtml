@@ -1,0 +1,39 @@
+@model AddPartnerProfessorViewModel
+@{
+    ViewData["Title"] = "Add partner professor";
+}
+<div class="page-head">
+    <h1>Add a partner professor</h1>
+    <p class="text-muted mb-0">A professor from one of our German partner universities.</p>
+</div>
+<div class="card"><div class="card-body">
+    <form asp-action="AddPartnerProfessor" method="post" novalidate>
+        <partial name="_NewAccountFields" model="Model" />
+
+        <h2 class="h6 section-label">Partner professor details</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" list="titles" />
+                <datalist id="titles">
+                    <option value="Prof. Dr."></option>
+                    <option value="Dr.-Ing."></option>
+                    <option value="Dr."></option>
+                </datalist>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="PdeptId" class="form-label required"></label>
+                <select asp-for="PdeptId" asp-items="Model.PartnerDepartments" class="form-select">
+                    <option value="">— choose a partner department —</option>
+                </select>
+                <span asp-validation-for="PdeptId" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create partner professor</button>
+            <a asp-action="People" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

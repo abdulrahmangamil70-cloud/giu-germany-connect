@@ -1,0 +1,41 @@
+@model NotificationsViewModel
+@using GIUGermanyConnect.Web.Services
+@{ ViewData["Title"] = "Notifications"; }
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div><h1>Notifications</h1><p class="text-muted mb-0">You have <strong>@Model.UnreadCount</strong> unread notification(s).</p></div>
+    @if (Model.UnreadCount > 0)
+    {
+        <form asp-action="MarkAllRead" method="post"><button type="submit" class="btn btn-outline-primary">Mark all as read</button></form>
+    }
+</div>
+<div class="btn-group mb-3">
+    <a asp-action="Index" asp-route-unreadOnly="false" class="btn btn-sm @(Model.UnreadOnly ? "btn-outline-secondary" : "btn-secondary")">All</a>
+    <a asp-action="Index" asp-route-unreadOnly="true" class="btn btn-sm @(Model.UnreadOnly ? "btn-secondary" : "btn-outline-secondary")">Unread only</a>
+</div>
+@if (Model.Rows.Rows.Count == 0)
+{
+    <div class="card"><div class="card-body"><p class="text-muted fst-italic mb-0">No notifications to show.</p></div></div>
+}
+<div class="d-flex flex-column gap-2">
+@foreach (System.Data.DataRow r in Model.Rows.Rows)
+{
+    var read = r["read_status"] is bool b && b;
+    var urgency = r["urgency"] as string;
+    <div class="card @(read ? "" : "notif-unread")" data-category="@r["category"]" data-urgency="@urgency" data-unread="@(read ? "false" : "true")"><div class="card-body py-2 d-flex justify-content-between align-items-center gap-3">
+        <div>
+            <div>@r["message"]</div>
+            <div class="small text-muted">@DataFormat.Cell(r["timestamp"]) · @r["category"] ·
+                <span class="@(urgency is "High" or "Urgent" ? "text-danger fw-semibold" : "")">@urgency</span></div>
+        </div>
+        @if (!read)
+        {
+            <form asp-action="MarkRead" method="post">
+                <input type="hidden" name="notifId" value="@r["notif_id"]" />
+                <input type="hidden" name="unreadOnly" value="@Model.UnreadOnly.ToString().ToLower()" />
+                <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">Mark read</button>
+            </form>
+        }
+        else { <span class="small text-muted">read</span> }
+    </div></div>
+}
+</div>

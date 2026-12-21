@@ -1,0 +1,37 @@
+@* Fields shared by every "create account" form (admin registration + the 4 admin Add pages).
+   One partial instead of 5 copies = one place to fix. *@
+@model NewAccountViewModel
+
+<h2 class="h6 section-label">Profile</h2>
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="FullName" class="form-label required"></label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+</div>
+
+<h2 class="h6 section-label">Login</h2>
+<div class="row g-3 mb-3">
+    <div class="col-md-12">
+        <label asp-for="Email" class="form-label required"></label>
+        <input asp-for="Email" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Password" class="form-label required"></label>
+        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+        <div class="form-text">At least 8 characters.</div>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ConfirmPassword" class="form-label required"></label>
+        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+    </div>
+</div>

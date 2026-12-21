@@ -1,0 +1,46 @@
+@using System.Data
+@model AdminHomeViewModel
+@{
+    ViewData["Title"] = "Admin dashboard";
+}
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
+        <h1>Admin dashboard</h1>
+        <p class="text-muted mb-0">Accounts per role (Milestone 2 function <code>GetUserStatsByRole</code>).</p>
+    </div>
+    <a class="btn btn-primary d-inline-flex align-items-center gap-1" asp-action="People"><partial name="_Icon" model="@("users")" /><span>Manage people</span></a>
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (DataRow r in Model.Stats.Rows)
+    {
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card h-100"><div class="card-body">
+                <div class="stat-label">@r["role"]</div>
+                <div class="stat-value">@r["number_of_persons"]</div>
+                <div class="small text-muted">@r["active_accounts"] active</div>
+            </div></div>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 section-label">Accounts without a password</h2>
+            <p class="mb-2"><span class="stat-value-sm">@Model.WithoutLogin</span> of @Model.TotalPeople people cannot log in yet.</p>
+            <p class="small text-muted mb-0">These were created before Milestone 3 (sample data). Open a person and use <em>Set password</em> to give them a login.</p>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 section-label">Add an account</h2>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-primary d-inline-flex align-items-center gap-1" asp-action="AddStudent"><partial name="_Icon" model="@("user-plus")" /><span>Student</span></a>
+                <a class="btn btn-outline-primary d-inline-flex align-items-center gap-1" asp-action="AddAcademic"><partial name="_Icon" model="@("user-plus")" /><span>GIU academic</span></a>
+                <a class="btn btn-outline-primary d-inline-flex align-items-center gap-1" asp-action="AddPartnerProfessor"><partial name="_Icon" model="@("user-plus")" /><span>Partner professor</span></a>
+                <a class="btn btn-outline-primary d-inline-flex align-items-center gap-1" asp-action="AddCompanyRep"><partial name="_Icon" model="@("user-plus")" /><span>Company rep</span></a>
+            </div>
+        </div></div>
+    </div>
+</div>

@@ -1,0 +1,33 @@
+@* Component 3 + 4 - Program Coordinator's list of opportunities. *@
+@model ManageOpportunitiesViewModel
+@{ ViewData["Title"] = "Manage opportunities"; }
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div><h1>Opportunities</h1><p class="text-muted mb-0">Set eligible programs (Component 3) and review applications (Component 4).</p></div>
+    <a asp-action="CreateShortProgram" class="btn btn-primary">New short program</a>
+</div>
+<div class="card"><div class="card-body">
+    <div class="btn-group mb-3">
+        <a asp-action="Index" class="btn btn-sm @(Model.Type == null ? "btn-primary" : "btn-outline-primary")">All types</a>
+        @foreach (var t in OpportunityTypes.All)
+        {
+            <a asp-action="Index" asp-route-type="@t" class="btn btn-sm @(Model.Type == t ? "btn-primary" : "btn-outline-primary")">@t</a>
+        }
+    </div>
+    <div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>ID</th><th>Title</th><th>Type</th><th>Status</th><th>Window</th><th>Capacity</th><th>Eligible programs</th><th>Applications</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var o in Model.Opportunities)
+        {
+            <tr>
+                <td>@o.Id</td><td>@o.Title</td><td>@o.Type</td><td><span class="badge text-bg-light status-badge">@o.Status</span></td>
+                <td class="text-nowrap small">@o.Open.ToString("yyyy-MM-dd") – @o.Close.ToString("yyyy-MM-dd")</td>
+                <td>@o.Capacity</td><td>@o.EligiblePrograms</td><td>@o.Applications</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="EligiblePrograms" asp-route-id="@o.Id" class="btn btn-sm btn-outline-secondary">Eligible programs</a>
+                    <a asp-controller="ReviewApplications" asp-action="Index" asp-route-oppId="@o.Id" class="btn btn-sm btn-outline-primary">Applications</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+</div></div>

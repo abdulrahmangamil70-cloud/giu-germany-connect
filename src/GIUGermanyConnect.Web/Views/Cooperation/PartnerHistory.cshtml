@@ -1,0 +1,25 @@
+@model PartnerHistoryViewModel
+@{ ViewData["Title"] = "Partner history"; }
+<div class="page-head"><h1>Partner university history</h1><p class="text-muted mb-0">Agreements, opportunities, visits and research projects (<code>ViewPartnerHistory</code>).</p></div>
+<div class="card"><div class="card-body">
+    <form asp-action="PartnerHistory" method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-md-6">
+            <label for="uniId" class="form-label">Partner university</label>
+            <select id="uniId" name="uniId" asp-items="Model.Universities" class="form-select">
+                <option value="">— choose —</option>
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">Show history</button></div>
+    </form>
+    @if (Model.Rows != null)
+    {
+        <h2 class="h6 section-label">@Model.UniversityName</h2>
+        <partial name="_DataTable" model='new TableView(Model.Rows, "This university has no recorded activity yet.")' />
+    }
+</div></div>
+@section Scripts {
+<script>
+    // keep the chosen university selected after the page reloads
+    document.getElementById('uniId').value = '@Model.UniId';
+</script>
+}
