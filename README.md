@@ -87,6 +87,16 @@ Screens in this repository and on the project page use sample data. No real acco
 
 Abdulrahman Gamil (team lead, database design), Habeeba Ayman, Habiba Ekramy, Salma Kandil, Abdelrahman El Salhy.
 
+## 🤝 Contributors
+
+| Member | GitHub |
+|:--|:--|
+| **Abdulrahman Gamil** — team lead, database design | [@abdulrahmangamil70-cloud](https://github.com/abdulrahmangamil70-cloud) |
+| **Habeeba Ayman** | — |
+| **Habiba Ekramy** | [@habibaekramy6-art](https://github.com/habibaekramy6-art) |
+| **Salma Kandil** | [@Salmakandil1](https://github.com/Salmakandil1) |
+| **Abdelrahman El Salhy** | — |
+
 ## 🙏 Thanks
 
 With thanks to Dr. Caroline Sabty and Aya Kandil.
